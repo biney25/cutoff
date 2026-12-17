@@ -1,0 +1,26 @@
+entity User;
+entity Trip {
+  owner: User,
+  companion?: User,
+  practice: Bool,
+  active: Bool,
+  actionOpen: Bool,
+  holder?: User,
+  reporter?: User,
+  revision: Long,
+  ackRevision: Long,
+  ackPhase: String,
+  phase: String,
+  ackHolder?: User,
+  sameTerms: Bool
+};
+
+action "view", "edit", "step", "invite", "depart", "join", "assign",
+  "take", "acknowledge", "report", "follow" appliesTo {
+    principal: User, resource: Trip, context: {
+      slotValid: Bool, outcomeValid: Bool, attemptedRevision: Long, attemptedPhase: String
+    }
+  };
+action "account", "create", "credentials" appliesTo {
+  principal: User, resource: User, context: { fresh: Bool, space: Bool }
+};

@@ -1,0 +1,245 @@
+import { DELHI, type Wall } from './time'
+import type { Category, Doing, Op, Terms } from './types'
+
+export const clean = (text: string) => text.replace(/\r\n?/g, '\n').trim()
+export const size = (text: string) => Array.from(text).length
+export const excerptLimit = (text: string) =>
+  size(text) <= 500 && new TextEncoder().encode(text).length <= 2048
+export function looksPrivate(text: string) {
+  const value = text
+    .normalize('NFKC')
+    .replace(/\b\d{4}-\d\d-\d\d\b/g, ' ')
+    .replace(/\b\d\d?[/-]\d\d?[/-]\d{4}\b/g, ' ')
+  return /[\w.+-]+@[\w.-]+|(?:\+?\d[\s().-]*){9}|\b(?:pnr|booking\s*(?:id|code|ref(?:erence)?|number|#)|confirmation\s*(?:id|code|ref(?:erence)?|number|#)|passport|card\s*(?:no|number)|ticket\s*(?:no|number)|otp|cvv|password)\s*[:#=-]?\s*[\w-]{3,}|\b(?=[a-z\d]{12,}\b)(?=[a-z\d]*\d)[a-z\d]{12,}\b|\bLLM_\w+|https?:\/\/|www\./i.test(
+    value,
+  )
+}
+export const forbidden = (text: string) =>
+  /[\p{Cc}\p{Cf}]/u.test(text.replaceAll('\n', '').replace(/[\u200c\u200d]/g, ''))
+export const privacyHint = 'Remove names, booking codes, contact details, links and payment information.'
+export const safeText = (text: string) => !forbidden(text) && !looksPrivate(text)
+
+export function clocks(text: string) {
+  const out: { time: string; raw: string; index: number }[] = []
+  for (const match of text.matchAll(
+    /\b(?:(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?m\.?|([01]?\d|2[0-3]):([0-5]\d))(?![\d:])/gi,
+  )) {
+    const hour = match[3]
+      ? (Number(match[1]) % 12) + (match[3].toLowerCase() === 'p' ? 12 : 0)
+      : Number(match[4])
+    out.push({
+      time: hour.toString().padStart(2, '0') + ':' + (match[2] || match[5] || '00'),
+      raw: match[0],
+      index: match.index,
+    })
+  }
+  return out
+}
+const months = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')
+export function writtenDate(text: string) {
+  const iso = text.match(/\b\d{4}-\d\d-\d\d\b/)
+  if (iso) return iso[0]
+  const match = text.match(
+    /\b([0-3]?\d)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*,?\s+(\d{4})\b/i,
+  )
+  if (!match) return ''
+  return [
+    match[3],
+    String(months.indexOf(match[2].toLowerCase()) + 1).padStart(2, '0'),
+    match[1].padStart(2, '0'),
+  ].join('-')
+}
+export function writtenZone(text: string) {
+  const zone = text.match(/\b[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?\b/)
+  if (zone) return zone[0]
+  if (/\b(Delhi|Mumbai|India|Kolkata|Goa|Chennai|Bengaluru|Bangalore|Hyderabad|Jaipur)\b/i.test(text))
+    return DELHI
+  if (/\bUTC\b/.test(text) && !/UTC\s*[-+]/i.test(text)) return 'UTC'
+  return ''
+}
+export function estimate(text: string): Partial<Wall> & { place?: string; ambiguous?: boolean } {
+  const place = text.match(
+    /\b(Delhi|Mumbai|Kolkata|Goa|Chennai|Bengaluru|Bangalore|Hyderabad|Jaipur|London|Paris|Dubai|Tokyo|New York)\b/i,
+  )?.[0]
+  const first = clocks(text)[0]
+  const spoken = /\b(?:seven|saat|7)\b/i.test(text)
+  const time = first?.time || (spoken && /\b(evening|shaam|sham)\b/i.test(text) ? '19:00' : '')
+  return { time, date: writtenDate(text), zone: writtenZone(text), place, ambiguous: spoken && !time }
+}
+
+const uncertain =
+  /\b(around|about|approximately|approx|unless|except|tentative|not|never|no longer|possibly|might|don’t|don't|nahi|mat)\b|नहीं|मत\s/u
+const startOnly =
+  /\b(?:check[ -]?in (?:opens|starts|begins|from)|earliest|opening|opens (?:at|from)|starts? at)\b/i
+const adjust =
+  /\b(?:adjusts?|moves?|reschedules?|follows?|changes? automatically|automatically updated)\b[^.!?\n]{0,65}\b(?:flight|landing|arrival)\b|\b(?:flight|landing)\b[^.!?\n]{0,65}\b(?:automatically|adjusts?)\b/i
+const tracking = /\b(track(?:s|ed|ing)?|monitor(?:s|ed|ing)?|flight number|flight details)\b/i
+export const hasAdjustment = (text: string) => adjust.test(text) && !uncertain.test(text.toLowerCase())
+const fixed =
+  /\b(?:fixed|be ready|meet (?:us|the driver)|pickup (?:at|by)|pick-up (?:at|by)|pick you up at)\b/i
+export const canBeFixed = (text: string) =>
+  fixed.test(text) && !hasAdjustment(text) && (!tracking.test(text) || /\bfixed\b/i.test(text))
+const rel = /(more than|at least)\s+(\d{1,4})\s*(?:minutes?|mins?)\s+before\b/i
+export function relativeTerm(text: string) {
+  const match = text.match(rel)
+  if (!match || uncertain.test(text.toLowerCase())) return null
+  const lead = Number(match[2])
+  return lead > 0 && lead <= 1440
+    ? { op: match[1].toLowerCase() === 'at least' ? ('least' as const) : ('more' as const), lead }
+    : null
+}
+export function actionWord(text: string): Doing | null {
+  if (/\b(notify|inform|let us know|advise|tell us)\b/i.test(text)) return 'notify'
+  if (/\b(change|changes|reschedule|rescheduling|move|amend|rebook|modify)\b/i.test(text)) return 'change'
+  if (/\b(check|call|confirm|contact|ask|phone)\b/i.test(text)) return 'check'
+  return null
+}
+export const clauses = (text: string) =>
+  clean(text)
+    .split(
+      /(?:[\n;]+|(?<=[.!?])\s+|,\s*(?=(?:please )?(?:request|notify|report|change|contact|check|call|tell|inform))|\s+(?:or|and|but)\s+(?=(?:please )?(?:request|notify|report|change|contact|check|call|tell|inform)))/i,
+    )
+    .map((x) => x.trim())
+    .filter(Boolean)
+export function absoluteTerm(text: string) {
+  if (
+    uncertain.test(text.toLowerCase()) ||
+    rel.test(text) ||
+    /\b(?:hours?|minutes?|days?)\s+before\b/i.test(text)
+  )
+    return null
+  const time = clocks(text).filter((x) => /\b(?:by|before)\s*$/i.test(text.slice(0, x.index)))
+  if (time.length !== 1) return null
+  const op: Op = /\bbefore\s*$/i.test(text.slice(0, time[0].index)) ? 'before' : 'by'
+  return { op, time: time[0].time }
+}
+export function hasConflict(text: string) {
+  const candidates = clauses(text).filter((c) => actionWord(c) && (absoluteTerm(c) || relativeTerm(c)))
+  const values = new Set(
+    candidates.map((c) => JSON.stringify([actionWord(c), absoluteTerm(c), relativeTerm(c), writtenDate(c)])),
+  )
+  return (
+    values.size > 1 ||
+    ((text.match(/\b(?:before|by)\s+(?=\d)/gi)?.length ?? 0) > 1 && /\bbefore\b.+\bbefore\b/is.test(text))
+  )
+}
+export function validRequirement(quote: string, time: string, type: Category) {
+  if (startOnly.test(quote) || uncertain.test(quote.toLowerCase())) return false
+  const hits = clocks(quote).filter((x) => x.time === time)
+  return hits.some((x) => {
+    const pre = quote.slice(0, x.index).toLowerCase()
+    if (
+      /\b(?:request|notify|change|call|inform|reschedule|contact)\b[^,.;\n]{0,55}\b(?:before|by)\s*$/i.test(
+        pre,
+      )
+    )
+      return false
+    if (type === 'transfer')
+      return /\b(?:fixed|ready|meet|pick[ -]?up|cab|taxi|driver|transfer|collect)\b/.test(pre)
+    return /\b(?:by|latest|until|last arrival|no later than|closes at)\s*$/.test(pre)
+  })
+}
+
+export type Hint = {
+  type: Category
+  label: string
+  pickup: Terms['pickup']
+  requiredTime: string
+  requiredQuote: string
+  actionQuote: string
+  doing: Doing
+  actionTime: string
+  op: Op
+  lead: number | null
+  reason: Terms['reason']
+}
+export const defaultLabels = {
+  transfer: 'Airport pickup',
+  stay: 'Hotel check-in',
+  activity: 'Activity',
+  other: 'Booking',
+}
+export function suggest(source: string): Hint {
+  const text = clean(source)
+  const type: Category = /\b(hotel|stay|check[ -]?in|room|property|hostel)\b/i.test(text)
+    ? 'stay'
+    : /\b(cab|driver|transfer|taxi|pickup|pick-up|ride|shuttle)\b/i.test(text)
+      ? 'transfer'
+      : /\b(tour|walk|activity|museum|show)\b/i.test(text)
+        ? 'activity'
+        : 'other'
+  const pickup =
+    type !== 'transfer' ? 'na' : hasAdjustment(text) ? 'adjusts' : canBeFixed(text) ? 'fixed' : 'unclear'
+  const lines = clauses(text)
+  const req = lines.find((c) => clocks(c).some((x) => validRequirement(c, x.time, type)))
+  const reqTime = req && clocks(req).find((x) => validRequirement(req, x.time, type))?.time
+  const conflict = hasConflict(text)
+  const action = !conflict
+    ? lines.find((c) => actionWord(c) && (absoluteTerm(c) || relativeTerm(c)))
+    : undefined
+  const absolute = action && absoluteTerm(action)
+  const relative = action && relativeTerm(action)
+  return {
+    type,
+    label: defaultLabels[type],
+    pickup,
+    requiredTime: reqTime || '',
+    requiredQuote: req || '',
+    actionQuote: action || '',
+    doing: actionWord(action || '') ?? (type === 'stay' ? 'notify' : 'change'),
+    actionTime: absolute ? absolute.time : '',
+    op: relative ? relative.op : absolute ? absolute.op : 'before',
+    lead: relative ? relative.lead : null,
+    reason: conflict
+      ? 'conflict'
+      : action
+        ? 'unchecked'
+        : pickup === 'adjusts'
+          ? 'condition'
+          : !source || type === 'activity'
+            ? 'missing'
+            : /\bbefore|notice|unless|except\b/i.test(text)
+              ? 'unsupported'
+              : 'unclear',
+  }
+}
+export function splitInput(raw: string) {
+  const chunks = clean(raw)
+    .split(
+      /\n+|(?<=[.!?])\s+(?=(?:my |the )?(?:taxi|airport pickup|cab|transfer|hotel|tour|hostel|shuttle|activity|flight)\b)/i,
+    )
+    .map(clean)
+    .filter(Boolean)
+  let update = ''
+  const excerpts: string[] = []
+  const leftover: string[] = []
+  for (const c of chunks) {
+    const arrival =
+      /\b(?:land(?:s|ing)?|flight|delayed|arrive|eta|reach)\b/i.test(c) &&
+      !/\b(?:fixed|notify|pick[ -]?up|driver|hotel|cab|transfer|change|by|before|latest|tour|check-in)\b/i.test(
+        c,
+      )
+    if (!update && arrival) update = c
+    else if (
+      !/taxi|pick[ -]?up|driver|transfer|cab|hotel|room|shuttle|stay|tour|hostel|activity|walk|check[ -]?in/i.test(
+        c,
+      ) &&
+      actionWord(c) &&
+      excerpts.length &&
+      excerptLimit(excerpts.at(-1)! + '\n' + c)
+    )
+      excerpts[excerpts.length - 1] += '\n' + c
+    else if (excerpts.length < 3 && excerptLimit(c)) excerpts.push(c)
+    else leftover.push(c)
+  }
+  if (
+    !update &&
+    chunks.length === 1 &&
+    excerpts.length === 1 &&
+    suggest(excerpts[0]).type === 'other' &&
+    !actionWord(excerpts[0])
+  ) {
+    update = excerpts.pop()!
+  }
+  return { update, excerpts, leftover }
+}
