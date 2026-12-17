@@ -6,6 +6,8 @@ import {
   actionWord,
   canBeFixed,
   clean,
+  completeQuote,
+  matchesScope,
   excerptLimit,
   hasAdjustment,
   hasConflict,
@@ -79,7 +81,8 @@ export const terms = z
         fail('pickup', 'Use a fixed time only if the provider guarantees a fixed pickup.')
       if (
         !b.requiredQuote ||
-        !b.source.includes(b.requiredQuote) ||
+        !completeQuote(b.source, b.requiredQuote) ||
+        !matchesScope(b.source, b.requiredQuote, b.required.date, b.required.zone) ||
         !validRequirement(b.requiredQuote, b.required.time, b.type)
       )
         fail(
@@ -91,8 +94,20 @@ export const terms = z
       const r = b.rule
       if (b.reason !== 'none' || hasConflict(b.source))
         fail('source', 'Resolve the competing clauses before checking a deadline.')
-      if (!r.quote || !b.source.includes(r.quote) || actionWord(r.quote) !== r.doing)
+      if (!completeQuote(b.source, r.quote) || actionWord(r.quote) !== r.doing)
         fail('rule', 'Check the action against its exact words in this excerpt.')
+      if (!relative(r.op) && !matchesScope(b.source, r.quote, r.at.date, r.at.zone))
+        fail('rule', 'The action date or time zone disagrees with the source. Check the controlling words.')
+      if (
+        r.trigger === 'always' &&
+        /\bif (?:you are |you’re |arriving |running )?late(?:r)?\b/i.test(r.quote)
+      )
+        fail('rule', 'This notice applies only when late. Check when the rule applies.')
+      if (
+        r.trigger === 'late' &&
+        /\b(?:even if on time|regardless of (?:your )?(?:delay|arrival))\b/i.test(r.quote)
+      )
+        fail('rule', 'This rule also applies on time. Check when the rule applies.')
       if (relative(r.op)) {
         const rel = relativeTerm(r.quote)
         if (

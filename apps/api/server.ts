@@ -27,7 +27,7 @@ let vite: import('vite').ViteDevServer | undefined
 if (dev) {
   vite = await (
     await import('vite')
-  ).createServer({ server: { middlewareMode: true, hmr: { server } }, appType: 'spa' })
+  ).createServer({ server: { middlewareMode: true, ws: { server } }, appType: 'spa' })
   app.use(vite.middlewares)
 } else {
   const file = resolve('dist/index.html')

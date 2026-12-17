@@ -61,9 +61,23 @@ export function estimate(text: string): Partial<Wall> & { place?: string; ambigu
   const place = text.match(
     /\b(Delhi|Mumbai|Kolkata|Goa|Chennai|Bengaluru|Bangalore|Hyderabad|Jaipur|London|Paris|Dubai|Tokyo|New York)\b/i,
   )?.[0]
-  const first = clocks(text)[0]
-  const spoken = /\b(?:seven|saat|7)\b/i.test(text)
-  const time = first?.time || (spoken && /\b(evening|shaam|sham)\b/i.test(text) ? '19:00' : '')
+  const update = text.split(/\b(?:correction|actually|instead|revised to|now landing)\b/i).at(-1) ?? text
+  const arrivals = update
+    .split(/(?<=[.!?])\s+|\n|,\s*(?:but|and)\b/i)
+    .filter((s) => !/\b(pick[ -]?up|cab|driver|taxi|shuttle|hotel|tour)\b/i.test(s))
+    .join(' ')
+  const options = clocks(arrivals)
+  const spoken = /\b(?:seven|saat|7)\b|सात/i.test(arrivals)
+  const time =
+    options.length === 1
+      ? options[0].time
+      : options.length
+        ? ''
+        : spoken && /\b(evening|shaam|sham)\b|शाम/i.test(arrivals)
+          ? '19:00'
+          : spoken && /\b(morning|subah)\b|सुबह/i.test(arrivals)
+            ? '07:00'
+            : ''
   return { time, date: writtenDate(text), zone: writtenZone(text), place, ambiguous: spoken && !time }
 }
 
@@ -72,13 +86,16 @@ const uncertain =
 const startOnly =
   /\b(?:check[ -]?in (?:opens|starts|begins|from)|earliest|opening|opens (?:at|from)|starts? at)\b/i
 const adjust =
-  /\b(?:adjusts?|moves?|reschedules?|follows?|changes? automatically|automatically updated)\b[^.!?\n]{0,65}\b(?:flight|landing|arrival)\b|\b(?:flight|landing)\b[^.!?\n]{0,65}\b(?:automatically|adjusts?)\b/i
+  /\b(?:adjusts?|adjusted|moves?|reschedules?|rescheduled|follows?|changes? automatically|automatically updated)\b[^.!?\n]{0,65}\b(?:flight|landing|arrival)\b|\b(?:flight|landing)\b[^.!?\n]{0,65}\b(?:adjusted|adjusts?|automatically (?:moved|rescheduled|updated))\b/i
 const tracking = /\b(track(?:s|ed|ing)?|monitor(?:s|ed|ing)?|flight number|flight details)\b/i
 export const hasAdjustment = (text: string) => adjust.test(text) && !uncertain.test(text.toLowerCase())
 const fixed =
   /\b(?:fixed|be ready|meet (?:us|the driver)|pickup (?:at|by)|pick-up (?:at|by)|pick you up at)\b/i
 export const canBeFixed = (text: string) =>
-  fixed.test(text) && !hasAdjustment(text) && (!tracking.test(text) || /\bfixed\b/i.test(text))
+  fixed.test(text) &&
+  !hasAdjustment(text) &&
+  !/\b(?:not|never|no)\s+(?:a\s+)?fixed\b/i.test(text) &&
+  (!tracking.test(text) || /\bfixed\b/i.test(text))
 const rel = /(more than|at least)\s+(\d{1,4})\s*(?:minutes?|mins?)\s+before\b/i
 export function relativeTerm(text: string) {
   const match = text.match(rel)
@@ -101,11 +118,28 @@ export const clauses = (text: string) =>
     )
     .map((x) => x.trim())
     .filter(Boolean)
+export function completeQuote(source: string, quote: string) {
+  return quote.length > 0 && (source === quote || clauses(source).includes(quote))
+}
+export function matchesScope(source: string, quote: string, date: string, zone: string) {
+  const day = writtenDate(quote) || writtenDate(source)
+  const timezone = writtenZone(quote) || writtenZone(source)
+  const canonical = (name: string) => {
+    try {
+      return new Intl.DateTimeFormat('en', { timeZone: name }).resolvedOptions().timeZone
+    } catch {
+      return ''
+    }
+  }
+  if (day && day !== date) return false
+  if (timezone && canonical(timezone) !== canonical(zone)) return false
+  return true
+}
 export function absoluteTerm(text: string) {
   if (
     uncertain.test(text.toLowerCase()) ||
     rel.test(text) ||
-    /\b(?:hours?|minutes?|days?)\s+before\b/i.test(text)
+    /\b(?:hours?|minutes?|days?)\s+before\b|\b(?:after|later than)\s+\d|\bby\s+(?:about|around)\b/i.test(text)
   )
     return null
   const time = clocks(text).filter((x) => /\b(?:by|before)\s*$/i.test(text.slice(0, x.index)))
@@ -135,7 +169,10 @@ export function validRequirement(quote: string, time: string, type: Category) {
     )
       return false
     if (type === 'transfer')
-      return /\b(?:fixed|ready|meet|pick[ -]?up|cab|taxi|driver|transfer|collect)\b/.test(pre)
+      return (
+        /\b(?:fixed|ready|meet|pick[ -]?up|cab|taxi|driver|transfer|collect)\b/.test(pre) &&
+        !/\b(?:land|landing|flight arrives|contact|change|notify)\s*(?:at|by|before)?\s*$/i.test(pre)
+      )
     return /\b(?:by|latest|until|last arrival|no later than|closes at)\s*$/.test(pre)
   })
 }
@@ -171,7 +208,10 @@ export function suggest(source: string): Hint {
   const pickup =
     type !== 'transfer' ? 'na' : hasAdjustment(text) ? 'adjusts' : canBeFixed(text) ? 'fixed' : 'unclear'
   const lines = clauses(text)
-  const req = lines.find((c) => clocks(c).some((x) => validRequirement(c, x.time, type)))
+  const req =
+    type === 'transfer' && pickup !== 'fixed'
+      ? undefined
+      : lines.find((c) => clocks(c).some((x) => validRequirement(c, x.time, type)))
   const reqTime = req && clocks(req).find((x) => validRequirement(req, x.time, type))?.time
   const conflict = hasConflict(text)
   const action = !conflict
@@ -206,7 +246,7 @@ export function suggest(source: string): Hint {
 export function splitInput(raw: string) {
   const chunks = clean(raw)
     .split(
-      /\n+|(?<=[.!?])\s+(?=(?:my |the )?(?:taxi|airport pickup|cab|transfer|hotel|tour|hostel|shuttle|activity|flight)\b)/i,
+      /\n+|(?<=[.!?])\s+(?=(?:(?:my|the|fixed|private|airport|a) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity|flight|walk)\b)|(?:,|;)\s*(?:but\s+)?(?=(?:(?:my|the|fixed|private|airport) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity)\b)/i,
     )
     .map(clean)
     .filter(Boolean)
@@ -215,16 +255,18 @@ export function splitInput(raw: string) {
   const leftover: string[] = []
   for (const c of chunks) {
     const arrival =
-      /\b(?:land(?:s|ing)?|flight|delayed|arrive|eta|reach)\b/i.test(c) &&
+      /\b(?:land(?:s|ing)?|flight|delayed|arrive|eta|reach|pahuchunga|pahunchunga)\b|पहुँच|लैंड|फ्लाइट/i.test(c) &&
       !/\b(?:fixed|notify|pick[ -]?up|driver|hotel|cab|transfer|change|by|before|latest|tour|check-in)\b/i.test(
         c,
       )
-    if (!update && arrival) update = c
+    if (arrival && excerptLimit([update, c].join('\n'))) update = [update, c].filter(Boolean).join('\n')
     else if (
-      !/taxi|pick[ -]?up|driver|transfer|cab|hotel|room|shuttle|stay|tour|hostel|activity|walk|check[ -]?in/i.test(
+      ((!/taxi|pick[ -]?up|driver|transfer|cab|hotel|room|shuttle|stay|tour|hostel|activity|walk|check[ -]?in/i.test(
         c,
       ) &&
-      actionWord(c) &&
+        (actionWord(c) || /^(arrive|meet|be ready)\b/i.test(c))) ||
+        (/^(please\s+)?(?:request|change|notify|inform|call|contact|reschedule|check with|ask)\b/i.test(c) &&
+          (suggest(c).type === 'other' || suggest(c).type === suggest(excerpts.at(-1) ?? '').type))) &&
       excerpts.length &&
       excerptLimit(excerpts.at(-1)! + '\n' + c)
     )
