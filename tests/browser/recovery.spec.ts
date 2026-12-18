@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import {
   account,
+  futureDate,
   button,
   click,
   has,
@@ -17,8 +18,7 @@ import {
 test('temporary draft survives offline editing and clears on reload', async ({ page, context }) => {
   await page.goto('/check')
   const input = page.getByLabel('Arrival or booking terms')
-  const words =
-    'I land in Mumbai at 19:00 on 23 Dec 2026. Fixed pickup by 18:00. Request a change before 17:00.'
+  const words = `I land in Mumbai at 19:00 on ${futureDate}. Fixed pickup by 18:00. Request a change before 17:00.`
   await input.fill(words)
   await context.setOffline(true)
   await click(page, 'Find times on this device')
@@ -124,7 +124,7 @@ test('guest draft discard, privacy screening, keyboard and denied mic', async ({
   await page.getByLabel('Arrival or booking terms').fill('My booking code TEST000999')
   await has(page, 'Remove names')
   await expect(button(page, 'Find times on this device')).toBeDisabled()
-  await link(page, 'Try the example').click()
+  await link(page, 'Delhi example').click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)

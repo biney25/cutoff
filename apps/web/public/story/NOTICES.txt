@@ -1,0 +1,16 @@
+Cutoff landing and application artwork
+
+Plus Jakarta Sans, variable Latin subset, original font file from the team
+design. Copyright 2020 The Plus Jakarta Sans Project Authors.
+Licensed under SIL OFL 1.1. See OFL.txt.
+https://github.com/tokotype/PlusJakartaSans
+
+Material Symbols Outlined, subset supplied with the team design.
+Copyright 2026 Google LLC. Licensed under Apache 2.0. See Apache-2.0.txt.
+https://developers.google.com/fonts/docs/material_symbols
+
+The Delhi fog, runway and aircraft images were supplied with the team's
+landing design. The paper plane, boarding pass, rolling bag, taxi, hotel
+key, camera, folded map and travel wallet were generated for Cutoff with
+OpenAI image generation. Artwork is optimized to WebP for the browser.
+The typeface licenses above apply to the font files only.

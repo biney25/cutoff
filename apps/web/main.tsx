@@ -3,8 +3,6 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNod
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import {
   createBrowserRouter,
-  Link,
-  NavLink,
   RouterProvider,
   Route,
   Routes,
@@ -12,12 +10,13 @@ import {
   useNavigate,
   useNavigationType,
 } from 'react-router-dom'
-import { ArrowUpRight, Menu, X, UserRound } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Context, blank, localReturn, useApp } from './context'
 import { session, ApiError } from './api'
 import { Home } from './home'
+import { SiteHeader, SiteFooter } from './shell'
 import { InfoPage } from './info'
-import { Button, Loading, Mark, Unavailable, ZoneList } from './ui'
+import { Button, Loading, Unavailable, ZoneList } from './ui'
 import { Check, Example } from './guest'
 import './styles.css'
 
@@ -81,75 +80,6 @@ function Guard({ children }: { children: ReactNode }) {
   if (!username || !identity.data?.username || identity.data.username !== username)
     return <Loading label="Checking sign-in" />
   return <>{children}</>
-}
-function Navigation() {
-  const { username, setReturn, guest } = useApp()
-  const { pathname } = useLocation()
-  const [open, toggle] = useState(false)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const label = guest.plan.bookings.length ? 'My check' : 'Check'
-  useEffect(() => {
-    toggle(false)
-  }, [pathname])
-  useEffect(() => {
-    function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        toggle(false)
-        trigger.current?.focus()
-      }
-    }
-    if (open) window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
-  }, [open])
-  return (
-    <header className="mast">
-      <div className="wrap header-in">
-        <Mark />
-        <nav className={open ? 'nav open' : 'nav'} id="nav" aria-label="Main">
-          <NavLink
-            to="/check"
-            state={{ screen: guest.plan.bookings.length ? 'decisions' : 'setup' }}
-            onClick={() => toggle(false)}
-          >
-            {label}
-          </NavLink>
-          <NavLink to="/sample" onClick={() => toggle(false)}>
-            Try the example
-          </NavLink>
-          {username && (
-            <NavLink to="/trips" onClick={() => toggle(false)}>
-              Trips
-            </NavLink>
-          )}
-          <NavLink to="/help" onClick={() => toggle(false)}>
-            Help
-          </NavLink>
-        </nav>
-        <div className="header-actions">
-          {username ? (
-            <NavLink className="btn secondary account-link" to="/account">
-              <UserRound size={17} />
-              Account
-            </NavLink>
-          ) : (
-            <NavLink className="btn secondary account-link" to="/sign-in" onClick={() => setReturn('/trips')}>
-              Sign in <ArrowUpRight size={16} />
-            </NavLink>
-          )}
-          <button
-            className="btn icon menu"
-            aria-label={open ? 'Close navigation' : 'Open navigation'}
-            ref={trigger}
-            aria-expanded={open}
-            aria-controls="nav"
-            onClick={() => toggle(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-    </header>
-  )
 }
 function App() {
   const location = useLocation()
@@ -283,7 +213,7 @@ function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Navigation />
+      <SiteHeader />
       {notice && (
         <div className="toast" role="status">
           {notice}
@@ -340,16 +270,7 @@ function App() {
           </Routes>
         </Suspense>
       </main>
-      <footer className="footer">
-        <div className="wrap">
-          <Mark />
-          <span>Fictional examples only · Local edition</span>
-          <nav aria-label="More">
-            <Link to="/help">Help</Link>
-            <Link to="/privacy">Privacy</Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
       <ZoneList />
     </Context.Provider>
   )

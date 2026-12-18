@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import {
   account,
+  futureDate,
   button,
   click,
   has,
@@ -14,8 +15,7 @@ import {
   snap,
 } from './flow'
 
-const update =
-  'I land in Delhi at 19:00 on 19 Dec 2026.\nFixed pickup by 18:00. Request a pickup change before 17:00.'
+const update = `I land in Delhi at 19:00 on ${futureDate}.\nFixed pickup by 18:00. Request a pickup change before 17:00.`
 test('sample makes no API calls and cannot create an adjusted pickup miss', async ({ page }) => {
   const urls: string[] = []
   page.on('request', (req) => {
@@ -47,9 +47,10 @@ for (const width of [390, 1440])
   test('personal check to message and explicit private save at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await page.goto('/')
-    await page.getByLabel('What changed?', { exact: true }).fill(update)
+    await page.locator('main').getByRole('link', { name: 'Check my trip', exact: true }).first().click()
     const input = page.getByLabel('Arrival or booking terms')
     await expect(input).toBeFocused()
+    await input.fill(update)
     await expect(input).toHaveValue(update)
     await click(page, 'Find times on this device')
     await expect(page.getByLabel('Arrival · 24 h')).toHaveValue('19:00')

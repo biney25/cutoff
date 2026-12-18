@@ -3,6 +3,13 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 
+// Personal checks use service time, unlike the frozen 19 December practice trip.
+export const futureDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Asia/Kolkata',
+}).format(Date.now() + 3 * 86400000)
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' })
 export const click = async (page: Page, name: string | RegExp) => button(page, name).click()
