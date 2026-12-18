@@ -116,8 +116,10 @@ export function Title({
   sub,
   action,
   art,
+  nested = false,
 }: {
   art?: TravelItem
+  nested?: boolean
   kicker?: ReactNode
   children: ReactNode
   sub?: ReactNode
@@ -127,7 +129,13 @@ export function Title({
     <header className={'page-title' + (art ? ' has-art' : '')}>
       <div>
         {kicker && <div className="eyebrow">{kicker}</div>}
-        <h1 tabIndex={-1}>{children}</h1>
+        {nested ? (
+          <h2 className="section-heading" tabIndex={-1}>
+            {children}
+          </h2>
+        ) : (
+          <h1 tabIndex={-1}>{children}</h1>
+        )}
         {sub && <div className="lede">{sub}</div>}
       </div>
       {art && <TravelArt item={art} />}

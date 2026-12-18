@@ -135,7 +135,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
     <div className="stack">
       <div>
         <Back onClick={cancel}>Cancel preview</Back>
-        <Title kicker="Preview only" sub={`Current estimate · ${dateTime(saved)}`}>
+        <Title nested kicker="Preview only" sub={`Current estimate · ${dateTime(saved)}`}>
           What if you land later?
         </Title>
       </div>

@@ -79,6 +79,7 @@ export async function snap(page: Page, label: string, axe = false) {
   mkdirSync('.evidence/screens', { recursive: true })
   await page.evaluate(() => document.fonts.ready)
   await expect(page.getByText('We couldn’t display this page')).toHaveCount(0)
+  await expect(page.locator('main h1')).toHaveCount(1)
   const width = page.viewportSize()!.width
   expect
     .soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), label)

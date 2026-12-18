@@ -397,6 +397,7 @@ export function BookingForm({
       <div>
         <Back onClick={leave}>{existing ? 'Back to booking' : 'Back to bookings'}</Back>
         <Title
+          nested={!!t}
           kicker={piece ? `Review · ${waiting} left` : existing ? 'Booking details' : 'New booking'}
           sub={
             t
@@ -981,6 +982,7 @@ export function BookingList({ children }: { children?: React.ReactNode }) {
   return (
     <div className="stack">
       <Title
+        nested={!!t}
         kicker={t ? 'Saved trip' : 'Temporary check'}
         sub={
           plan.bookings.length

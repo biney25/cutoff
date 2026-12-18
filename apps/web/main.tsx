@@ -157,7 +157,15 @@ function App() {
     const reset = () => {
       const heading = document.querySelector<HTMLElement>('main h1')
       if (!heading) return false
-      document.title = (heading?.innerText.replace(/\n/g, ' ') || 'Travel deadline check') + ' · Cutoff'
+      // Keep usernames and custom trip labels out of browser history.
+      const privateSection = document.querySelector<HTMLElement>('main .private-page')
+      const title =
+        path === '/account'
+          ? 'Account'
+          : privateSection
+            ? privateSection.querySelector<HTMLElement>('.section-heading')?.innerText || 'Private trip'
+            : heading.innerText
+      document.title = (title.replace(/\n/g, ' ') || 'Travel deadline check') + ' · Cutoff'
       if (navType === 'POP' && previous) {
         window.scrollTo(0, previous.y)
         const el = document.querySelector<HTMLElement>('[data-restore="' + CSS.escape(previous.focus) + '"]')
@@ -184,7 +192,7 @@ function App() {
       cancelAnimationFrame(frame)
       watch.disconnect()
     }
-  }, [location.key, location.state, navType])
+  }, [location.key, location.state, navType, path])
   function setMuseOff(off: boolean) {
     setOff(off)
     try {

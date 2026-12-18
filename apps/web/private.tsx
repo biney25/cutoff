@@ -256,7 +256,12 @@ function People() {
   }
   return (
     <div className="stack">
-      <Title art="folio" kicker="Access" sub="One owner and one optional companion can share this trip.">
+      <Title
+        nested
+        art="folio"
+        kicker="Access"
+        sub="One owner and one optional companion can share this trip."
+      >
         People
       </Title>
       <section className="panel stack">
@@ -420,6 +425,7 @@ function HistoryPage({ eventId }: { eventId?: string }) {
   return (
     <div className="stack">
       <Title
+        nested
         kicker="Read only"
         sub="Latest 80 changes. Practice times are simulated. Recorded times use your device’s time zone."
       >
@@ -470,7 +476,7 @@ function SettingsPage() {
   const disabled = !!pending || !fresh || stale
   return (
     <div className="stack">
-      <Title art="folio" kicker="Owner controls">
+      <Title nested art="folio" kicker="Owner controls">
         Trip settings
       </Title>
       {stale && (

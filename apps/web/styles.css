@@ -126,6 +126,7 @@ a svg {
   border-radius: 5px;
 }
 h1:focus,
+.section-heading:focus,
 main:focus {
   outline: none;
 }
@@ -139,7 +140,8 @@ h4 {
   letter-spacing: -0.025em;
   font-weight: 700;
 }
-h1 {
+h1,
+.page-title .section-heading {
   font-size: clamp(2.5rem, 4.5vw, 3.5rem);
   line-height: 1.1;
   letter-spacing: -0.031em;
@@ -876,6 +878,11 @@ details[open] > summary > svg:last-child {
   }
 }
 @media (max-width: 767px) {
+  .page-title .section-heading {
+    font-size: 2rem;
+    line-height: 1.125;
+    letter-spacing: -0.028em;
+  }
   .decision-stack .arrival-bar .sample-controls {
     flex: 1 1 100%;
   }
