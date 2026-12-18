@@ -53,7 +53,6 @@ const timeOf = (b: Booking) =>
     : b.required
       ? 'Arrive by ' + stamp(b.required)
       : 'Not timed'
-const reviewed = (b: Booking, now: number) => decide(b, null, now).b.work.accepted?.cutoff
 export const permission: Record<Command, Permission> = {
   update: 'edit',
   delete: 'edit',
@@ -155,7 +154,7 @@ export function apply(
           booking: b.id,
           from: timeOf(b),
           to: timeOf(result),
-          invalidated: !result.work.accepted ? reviewed(b, when) : undefined,
+          invalidated: !result.work.accepted ? b.work.accepted?.cutoff : undefined,
         },
       }
     }

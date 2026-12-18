@@ -20,14 +20,5 @@ export default defineConfig({
     video: 'off',
     screenshot: 'off',
   },
-  webServer: process.env.CUTOFF_TEST_URL
-    ? undefined
-    : {
-        command: 'node --import tsx scripts/test-server.ts',
-        url: baseURL + '/v1/ready',
-        timeout: 60000,
-        reuseExistingServer: false,
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+  globalSetup: process.env.CUTOFF_TEST_URL ? undefined : './scripts/browser-setup.ts',
 })
