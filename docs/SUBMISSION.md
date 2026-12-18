@@ -6,7 +6,11 @@
 
 > Request a pickup change before 17:00.
 
-With 20 minutes to get out of the terminal, the traveler expects to reach the pickup point at 19:20. They can ask for a change now. Cutoff shows the arithmetic, the exact clause and an editable request before it asks them to create an account.
+With 20 minutes to get out of the terminal, the traveler expects to reach the pickup point at 19:20. They can ask for a change now. Cutoff shows the arithmetic, the exact clause and an editable request before it asks them to create an account. The request opens in WhatsApp or email with one tap, and the traveler still picks who receives it.
+
+## Who it is for
+
+Anyone travelling through North India in winter. The DGCA treats 10 December to 10 February as the official fog season for flights. On one Monday in December 2025, Delhi airport recorded more than 800 delays and over 220 cancellations. On one day the Delhi Division of Indian Railways reported more than 50 trains running up to six hours late. Cutoff works on any arrival time, so a late train is handled the same way as a late flight. Sources are linked in the [README](../README.md#why-it-matters).
 
 ![The landing estimate and pickup deadline in the signed-out example](screens/sample.webp)
 
@@ -26,22 +30,30 @@ The Node service runs **AWS open-source Cedar 4.16.0** locally. It evaluates per
 
 ![Current-version report refusal and the separate read-only Cedar check](screens/refusal.webp)
 
+Tests only show the cases someone thought of. So we also proved the rules with **Cedar Analysis**, AWS's open-source symbolic compiler for Cedar. For every request the schema allows and every possible trip state, the cvc5 solver confirms that nothing is allowed on an expired trip, that only members can see a trip, and that a report needs the holder's acceptance of the current deadline. An old acceptance can never authorize a report on a changed deadline. When we deliberately removed the revision check, the prover produced a counterexample. CI repeats the proofs on every push.
+
+The same rules can also run in **Amazon Verified Permissions**. One setup command moves them into the namespace the managed service requires and loads them with strict validation. The read-only access check then shows the AWS decision next to the local one. Across 4,000 generated trip states, the converted rules made the same decision as the originals under both Cedar 4.16 and Cedar 4.7, the version Verified Permissions runs.
+
 ## What changed in testing
 
 We shortened the Meta response format so models could point to numbered clauses. Spark went from eight completed responses to 23 across the same 24 synthetic cases. One still timed out. Voice tests missed several time or negation cues. The transcript remains editable, and the traveler checks each term before Cutoff uses it. A comparison test also caught an easy mistake to make when reading a booking. Only the two change clauses belong in a deadline comparison.
 
-We also fixed a parsing bug found in review. An update like “landing at 7:30 pm instead of 5:15” used to suggest 05:15, the superseded time. Cutoff now ignores the time after “instead of” or “rather than” and proposes 19:30. The traveler still confirms the arrival before it is used.
+We also fixed a parsing bug found in review. An update like “landing at 7:30 pm instead of 5:15” used to suggest 05:15, the superseded time. Cutoff now ignores the time after “instead of” or “rather than” and proposes 19:30. The traveler still confirms the arrival before it is used. The parser now also reads train updates such as “late by 5 hours, reaching Delhi at 22:00” and labels a station pickup as such, without mistaking a hotel's “guests arriving after 22:00” for the traveler's arrival.
 
 ## AI tools we used
 
 - **OpenAI Codex** for implementation, design integration, debugging, testing, documentation, demo scripting and editing.
-- **Claude** (Anthropic) for code review, the “instead of” parsing fix and its tests, and these submission updates.
+- **Claude** (Anthropic) for code review, the “instead of” parsing fix, train arrival support, the WhatsApp and email buttons, the Cedar Analysis proofs, the Amazon Verified Permissions adapter and setup script, their tests, the CI workflow, LICENSE, SECURITY.md and these submission updates.
 - **OpenAI image generation** for the original travel objects.
 - **Dot** for developing the landing concept with the team.
 - **Meta Model API** at runtime, only when a traveler opts in: Muse Voice Transcribe 1.0, Ember 1.1, Spark 1.3 and Wonder 1.0. They propose values. They never confirm terms, grant access or save a trip.
 - **eSpeak NG** for synthetic voice test fixtures and **Kokoro-82M** for the demo video narration.
 
 Full credits and licenses are in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+## What comes next
+
+Watch bookings before the trip and warn the traveler the moment a delay puts a deadline at risk. Read live flight and train status. Accept a forwarded confirmation instead of short excerpts.
 
 ## Limits
 

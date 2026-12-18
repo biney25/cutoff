@@ -16,9 +16,12 @@
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "test:capacity": "tsx scripts/local-capacity.ts",
+    "avp:setup": "tsx scripts/avp-setup.ts",
+    "prove": "cargo run --quiet --release --manifest-path tools/cedar-proofs/Cargo.toml",
     "check": "npm run lint && npm run build && npm test && npm run test:e2e"
   },
   "dependencies": {
+    "@aws-sdk/client-verifiedpermissions": "3.1193.0",
     "@cedar-policy/cedar-wasm": "4.16.0",
     "@js-temporal/polyfill": "0.5.1",
     "@tanstack/react-query": "5.108.7",

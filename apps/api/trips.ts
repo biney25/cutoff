@@ -9,7 +9,8 @@ import { sample, steps } from '../../packages/domain/practice'
 import { type Command, create, join, operation, revision } from '../../packages/contracts/input'
 import { type Db, type Client, transaction } from './db'
 import { type Auth, authorized, digest, equal, lockAuth, quota } from './identity'
-import { bundleId, engine, may, type Members, personal } from './policy'
+import { bundleId, engine, may, tripRequest, type Members, personal, type TripRequest } from './policy'
+import { avpDecision } from './avp'
 import { conflict, denied, full, inviteGone, missing, Problem } from './errors'
 import { append, apply, effective } from './changes'
 
@@ -289,6 +290,7 @@ export function trips(api: Router, db: Db, clock: () => number) {
     ['/trips/:trip', '/trips/:trip/history', '/trips/:trip/bookings/:booking/access'],
     async (req, res) => {
       const auth = await authorized(db, req, clock())
+      let preview: TripRequest | undefined
       const response = await transaction(db, async (c) => {
         const a = await read(c, auth.id, id(req.params.trip), clock())
         const now = clock()
@@ -299,6 +301,7 @@ export function trips(api: Router, db: Db, clock: () => number) {
           if (!booking) throw missing()
           const d = decide(booking, a.data.arrival, effective(a.data, now))
           const allowed = may(auth.id, 'report', a.data, a.members, now, { decision: d })
+          preview = tripRequest(auth.id, 'report', a.data, a.members, now, { decision: d })
           return {
             engine,
             bundleId,
@@ -321,7 +324,9 @@ export function trips(api: Router, db: Db, clock: () => number) {
           return { now, rev: a.data.rev, version: VERSION, unchanged: true }
         return snapshot(a, now, req.path.endsWith('/history'))
       })
-      res.json(response)
+      // Optional second opinion from Amazon Verified Permissions, outside the transaction.
+      const aws = preview && (await avpDecision(preview))
+      res.json(aws ? { ...response, aws } : response)
     },
   )
   api.get('/operations/:op', async (req, res) => {

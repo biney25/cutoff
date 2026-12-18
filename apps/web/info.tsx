@@ -5,7 +5,7 @@ import { Page, Title } from './ui'
 const help = [
   [
     'How do I check a delay?',
-    'Add a new landing time, the date and the city time zone. Paste the short lines about pickup changes, latest arrival or notice. Keep names, phone numbers and codes out. In this event build use fictional examples only. You can enter everything yourself.',
+    'Add a new arrival time for your flight or train, the date and the city time zone. Paste the short lines about pickup changes, latest arrival or notice. Keep names, phone numbers and codes out. In this event build use fictional examples only. You can enter everything yourself.',
   ],
   [
     'What makes a deadline checked?',
@@ -21,11 +21,11 @@ const help = [
   ],
   [
     'How are other bookings calculated?',
-    'Use the total minutes from landing for each booking. Include exits and transfers. If a hotel depends on a ride that might fail, keep its timing conditional until you have another plan. Check-in opening time alone gives no latest arrival.',
+    'Use the total minutes from arrival for each booking. Include exits and transfers. If a hotel depends on a ride that might fail, keep its timing conditional until you have another plan. Check-in opening time alone gives no latest arrival.',
   ],
   [
     'Does Cutoff change my booking?',
-    'No. Copying only puts your draft on your clipboard. Use the contact channel in your original confirmation. A traveler can report a request and track a reply. Provider approval, fare, refund and availability remain unknown. If the window passes, ask the provider about options.',
+    'No. Copying only puts your draft on your clipboard. Open in WhatsApp or Open in email starts a message in your own app, and you choose the recipient and press send. Use the contact channel in your original confirmation. A traveler can report a request and track a reply. Provider approval, fare, refund and availability remain unknown. If the window passes, ask the provider about options.',
   ],
   [
     'Who is responsible when we share?',

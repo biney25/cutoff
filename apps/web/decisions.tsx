@@ -32,6 +32,7 @@ import {
   Loading,
   Modal,
   Notice,
+  ShareLinks,
   Unavailable,
 } from './ui'
 import { bookingPath, status, useSpace } from './workspace'
@@ -740,6 +741,7 @@ function PolicyCheck({ b }: { b: Booking }) {
         actionVersion: number
         ref: string
         reason: string
+        aws?: { decision: 'allow' | 'deny' | 'unavailable'; engine: string }
       }>(bookingPath(t!, b) + '/access'),
   })
   const r = result.data
@@ -764,6 +766,19 @@ function PolicyCheck({ b }: { b: Booking }) {
             <span>
               {roleName(r.role)} · Trip v{r.rev} · Task v{r.actionVersion}
             </span>
+            {r.aws && (
+              <p className="aws-check">
+                <span className="micro">AWS cloud · {r.aws.engine}</span>
+                <br />
+                {r.aws.decision === 'unavailable'
+                  ? 'Not reachable right now. The local decision above still applies.'
+                  : `Report · ${r.aws.decision === 'allow' ? 'Allow' : 'Deny'} · ${
+                      (r.aws.decision === 'allow') === r.allowed
+                        ? 'matches local Cedar'
+                        : 'differs from local Cedar'
+                    }`}
+              </p>
+            )}
             <small>
               {r.engine} · Policy {r.bundleId}
               <br />
@@ -1021,7 +1036,12 @@ export function MessageEditor() {
                     : 'Copied. Send it yourself in the original booking channel.'
                 }
               />
-              <p className="hint">Cutoff won’t send this or mark it complete. Provider status is unknown.</p>
+              {!example && fresh && <ShareLinks text={text} subject={`Delayed arrival: ${b.label}`} />}
+              <p className="hint">
+                {example
+                  ? 'Cutoff won’t send this or mark it complete. Provider status is unknown.'
+                  : 'Cutoff won’t send this or mark it complete. WhatsApp and email open your own app with the text filled in, and you choose who gets it. Provider status is unknown.'}
+              </p>
               {t && d.obligation && acknowledged(d) && (
                 <Button
                   variant="secondary"

@@ -136,7 +136,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
       <div>
         <Back onClick={cancel}>Cancel preview</Back>
         <Title nested kicker="Preview only" sub={`Current estimate · ${dateTime(saved)}`}>
-          What if you land later?
+          What if you arrive later?
         </Title>
       </div>
       {!fresh && (
@@ -174,7 +174,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
         )}
         {!sample && (
           <>
-            <TimeFields title="Proposed landing" value={wall} change={update} />
+            <TimeFields title="Proposed arrival" value={wall} change={update} />
             <details>
               <summary>
                 Type or speak an update <ChevronDown size={17} />

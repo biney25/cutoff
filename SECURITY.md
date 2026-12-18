@@ -1,0 +1,21 @@
+# Security
+
+Cutoff is a local event build. It binds to `127.0.0.1`, keeps its PostgreSQL cluster on the same computer and is meant for fictional trip details only. Do not enter real booking codes, names, contact details or payment information.
+
+## Reporting a problem
+
+Open a GitHub issue that describes the affected area in general terms, without exploit steps, and ask for a private contact. Never post credentials, recovery keys, invitation links or database files in an issue.
+
+## What the build already does
+
+- Passwords are hashed with Argon2id. Sessions are stored as digests and expire after 30 idle minutes or 12 hours.
+- Cookies are Secure, HttpOnly and SameSite=Lax. Writes check the host, origin and a request guard.
+- Every private action is checked by the AWS open-source Cedar engine against the signed-in account and stored trip, never against a role sent by the client.
+- PostgreSQL rejects stale trip revisions, and a reused operation ID with a different payload fails.
+- Cedar Analysis proves key properties of the access rules for every well-typed request. CI fails if a proof breaks.
+- The optional Verified Permissions preview sends account and trip IDs and the trip's access state to the configured AWS policy store. It never sends names, booking terms or messages, and it never changes a local decision.
+- Optional model assistance runs in a separate process with no database access. A model cannot mark a term checked, grant access or save a trip.
+
+## Out of scope
+
+There is no hosted service, cloud identity, production backup or real booking integration. Anyone with enough access to the host computer may be able to read the local database files.

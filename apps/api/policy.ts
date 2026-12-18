@@ -68,6 +68,19 @@ export function may(
   now: number,
   options: Options = {},
 ) {
+  return evaluate(tripRequest(actor, task, trip, members, now, options))
+}
+export type TripRequest = Omit<AuthorizationCall, 'schema' | 'policies' | 'validateRequest'>
+// The exact request that local Cedar evaluates. The optional Verified Permissions
+// preview sends the same request, so both engines judge identical facts.
+export function tripRequest(
+  actor: string,
+  task: Permission,
+  trip: Trip,
+  members: Members,
+  now: number,
+  options: Options = {},
+): TripRequest {
   const { decision: d, attempt, slotValid = false, outcomeValid = true } = options
   const w = d?.b.work
   const ack = w?.accepted
@@ -77,7 +90,7 @@ export function may(
   }
   if (!members.owner) throw unavailable()
   const resource = { type: 'Trip', id: trip.id }
-  return evaluate({
+  return {
     principal: user(actor),
     action: { type: 'Action', id: task },
     resource,
@@ -109,5 +122,5 @@ export function may(
       attemptedRevision: attempt?.version ?? w?.version ?? 0,
       attemptedPhase: attempt?.phase ?? d?.obligation?.phase ?? '',
     },
-  })
+  }
 }

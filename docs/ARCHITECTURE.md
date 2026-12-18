@@ -41,7 +41,7 @@ Account expiry, link validity and retention always use the service clock. A save
 
 ## The authorization boundary
 
-The service loads the [Cedar schema](../apps/api/access.cedarschema) and [policies](../apps/api/access.cedar) through the [official engine](https://github.com/cedar-policy/cedar/tree/main/cedar-wasm). A failed bundle validation prevents private operations. [The adapter](../apps/api/policy.ts) derives entities from the signed-in account and stored records. A client cannot supply its own role.
+The service loads the [Cedar schema](../apps/api/access.cedarschema) and [policies](../apps/api/access.cedar) through the [official engine](https://github.com/cedar-policy/cedar/tree/main/cedar-wasm). A failed bundle validation prevents private operations. [The adapter](../apps/api/policy.ts) derives entities from the signed-in account and stored records. A client cannot supply its own role. [Cedar Analysis proofs](../tools/cedar-proofs/src/main.rs) check properties of these rules for every well-typed request. An optional [Verified Permissions adapter](../apps/api/avp.ts) sends the same request to a managed AWS policy store for the read-only access check only.
 
 The [state transitions](../packages/domain/work.ts) distinguish a trip revision from a booking task version. A contact action has a type, version, phase, cutoff and inclusion rule. Reassigning the task, changing the obligation or crossing its deadline can invalidate an acknowledgment. A label change alone need not. Reporting, correcting a report and finishing follow-up are separate operations.
 

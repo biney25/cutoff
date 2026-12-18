@@ -428,7 +428,7 @@ export function ArrivalForm() {
     <Page narrow>
       <Back onClick={() => go(pathname, { state: { screen: 'setup' } })}>Your update</Back>
       <Title art="paper" kicker="Temporary check · unsaved" sub={guest.explanation}>
-        When will you land?
+        When will you arrive?
       </Title>
       <div className="stack">
         {(guest.input || guest.intake?.snippets?.some(Boolean)) && (

@@ -18,6 +18,18 @@ A clean Windows installation passed type and lint checks, the production build, 
 
 **All 26 browser tests passed in both Chrome and Edge on the revised build.** The public route matrix used 320, 390, 810 and 1440 CSS pixels. Motion also ran at 1024 × 640 and 1280 × 720. One early test caught a one-pixel overflow as the travel wallet rotated. A separate reflow problem cut off a phone draft. Both were fixed and checked again. Automated scans and viewport emulation leave real-device and assistive-technology testing open.
 
+## Linux and continuous integration
+
+On 19 December 2026 the updated build ran on Linux x64 with Node 22 under a normal user account. Lint, the type check, the production build and all 26 Node tests passed, including the PostgreSQL and Cedar API tests and the Verified Permissions tests. [GitHub Actions](../.github/workflows/ci.yml) repeats those checks on every push.
+
+The browser journeys ran against installed Chrome on a two-core machine. All 26 passed on the final build, including new checks that the WhatsApp and email links carry the edited draft. Earlier runs on the same machine occasionally timed out waiting for the account dialog, because Argon2 password hashing can take longer there than the 8-second UI limit. For that reason the browser job runs in CI only on request.
+
+## Proofs and Verified Permissions
+
+On 19 December 2026 the [Cedar Analysis proofs](../tools/cedar-proofs/src/main.rs) ran against the shipped policies with Cedar 4.16.0 and cedar-policy-symcc 0.10.0. All 12 results held across the 14 request shapes in the schema: nine properties, the absence of evaluation errors, reachability of every trip action, and a mutation that removes the report revision check, which the prover caught with a counterexample. The official cvc5 binary could not be downloaded in that environment, so the solver ran through cvc5 1.3.1's own Python bindings behind a small command adapter. [CI](../.github/workflows/ci.yml) runs the same proofs with the official cvc5 1.3.1 release. Replacing the solver with a program that always fails turns all 12 results into failures, so a missing solver cannot pass silently.
+
+[The Verified Permissions tests](../tests/avp.test.ts) check that the namespaced bundle validates strictly and that it decides like the local rules across 4,000 generated trip states, with both outcomes well represented. A separate run with Cedar 4.7.0, the version Verified Permissions currently uses, validated the bundle without errors or warnings and matched all 4,000 local decisions. A test with an unreachable endpoint confirms the preview reports _unavailable_ without throwing. No call to a live AWS account was made.
+
 ## What happened at the write boundary
 
 In the recorded run, the owner changed **before 17:00** to **before 16:55**. The companion's earlier acknowledgment was retained in history. These are shortened test references. The denial and the read-only preview are different requests.

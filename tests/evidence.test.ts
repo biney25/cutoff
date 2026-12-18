@@ -41,6 +41,23 @@ test('an unstructured paragraph preserves the actual clauses and separates multi
   assert.equal(estimate('Instead of 17:15, we now land at 19:00').time, '19:00')
   assert.equal(estimate('Landing 19:00 rather than 17:15').time, '19:00')
   assert.equal(estimate('Delayed. Instead, landing at 19:30').time, '19:30')
+  // Fog delays trains by hours. Their updates use different verbs from flights.
+  const pickupLines = 'Fixed pickup by 18:00. Request a pickup change before 17:00.'
+  for (const [line, time] of [
+    ['My train reaches New Delhi at 21:30 on 19 Dec 2026.', '21:30'],
+    ['Rajdhani running 4 hours late, now arriving 23:15', '23:15'],
+    ['Train late by 5 hours. Reaching Delhi at 22:00.', '22:00'],
+  ]) {
+    const split = splitInput(line + '\n' + pickupLines)
+    assert.equal(split.update, line)
+    assert.deepEqual(split.excerpts, [pickupLines])
+    assert.equal(estimate(split.update).time, time)
+  }
+  // Hotel lines about late guests are terms, not the traveler's arrival.
+  assert.equal(splitInput('Guests arriving after 22:00 must call the property.').update, '')
+  assert.equal(splitInput(note + '\nIf you are running late, notify us before 20:00.').update, note)
+  assert.equal(suggest('Fixed pickup by 18:00 at the railway station.').label, 'Station pickup')
+  assert.equal(suggest(transfer).label, 'Airport pickup')
   assert.equal(estimate('दिल्ली में शाम सात बजे').time, '19:00')
   assert.equal(estimate('ETA 19:00 IST').zone, '')
   assert.equal(

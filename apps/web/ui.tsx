@@ -17,6 +17,8 @@ import {
   Check,
   Copy,
   LoaderCircle,
+  Mail,
+  MessageCircle,
   Info,
   ShieldCheck,
   TriangleAlert,
@@ -313,6 +315,27 @@ export function CopyButton({
           <textarea readOnly ref={selection} value={text} onFocus={(e) => e.target.select()} />
         </label>
       )}
+    </div>
+  )
+}
+// Opens the traveler's own WhatsApp or mail app with the draft filled in.
+// Cutoff stores no contact and sends nothing, so the traveler still picks the
+// recipient and presses send there.
+export const whatsappHref = (text: string) => 'https://wa.me/?text=' + encodeURIComponent(text.trim())
+export const mailHref = (text: string, subject: string) =>
+  `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.trim())}`
+export function ShareLinks({ text, subject }: { text: string; subject: string }) {
+  if (!text.trim()) return null
+  return (
+    <div className="actions" role="group" aria-label="Open this draft in another app">
+      <a className="btn secondary" href={whatsappHref(text)} target="_blank" rel="noopener noreferrer">
+        <MessageCircle size={17} />
+        Open in WhatsApp
+      </a>
+      <a className="btn secondary" href={mailHref(text, subject)}>
+        <Mail size={17} />
+        Open in email
+      </a>
     </div>
   )
 }
