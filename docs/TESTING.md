@@ -1,0 +1,73 @@
+# What we tested
+
+Measurements below are from synthetic runs on December 17–18, 2026. They describe this development machine and connection. Nobody was asked to share a real booking, and no airline, driver or hotel was contacted.
+
+## Reproduce the main checks
+
+Use [the setup instructions](../README.md#run-it-locally) first. `npm run check` runs ESLint, TypeScript, the production build, Node tests and Playwright. The default browser run starts an isolated server on port 4186 with a new PostgreSQL directory and Meta disabled. It shuts down its database on completion. Use a normal OS user. The API tests use local database port 54864.
+
+| Area               | Evidence                                                                                                                                                                                                                                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decision rules     | [Domain tests](../tests/domain.test.ts) cover fog calculations, adjusted rides, independent routes, strict equality, ties, date rollover, DST gaps and folds, changed obligations and reports.                                                                                                                    |
+| Input              | [Evidence tests](../tests/evidence.test.ts) cover unsupported wording, negation, wrong dates, borrowed source text, unsupported audio, route selection and the two distinct change clauses.                                                                                                                       |
+| Private operations | [API tests](../tests/api.test.ts) use PostgreSQL and the Cedar engine. They cover concurrent writes, replay, stale acceptance, expired links, revocation, deletion, account recovery, invalid requests and throttling.                                                                                            |
+| Browser journeys   | [Journey tests](../tests/browser/journeys.spec.ts) verify a signed-out message, private save, independent browser profiles, an unauthorized third profile and the corrected report. [Recovery tests](../tests/browser/recovery.spec.ts) cover lost responses, access loss, stale edits, offline use and re-entry. |
+| Presentation       | [Responsive tests](../tests/browser/view.spec.ts), [motion tests](../tests/browser/story.spec.ts) and [continuity tests](../tests/browser/continuity.spec.ts) exercise phones, tablets, laptops, keyboard, touch, reduced motion and a short viewport. Selected states run axe checks.                            |
+
+A clean Windows installation passed the type and lint checks, production build, 22 logic and API tests and 24 Chrome tests. Edge also completed the 24 browser tests. The public route matrix used 320, 390, 810 and 1440 CSS pixels. Motion also ran at 1024 × 640 and 1280 × 720. One early test caught a one-pixel overflow as the travel wallet rotated. A separate reflow problem cut off a phone draft. Both were fixed and checked again. Automated scans and viewport emulation leave real-device and assistive-technology testing open.
+
+## What happened at the write boundary
+
+In the recorded run, the owner changed **before 17:00** to **before 16:55**. The companion's earlier acknowledgment was retained in history. These are shortened test references. The denial and the read-only preview are different requests.
+
+| Attempt                                         | Observed result                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Report using trip v8 after the correction to v9 | 409, `postgres_revision`, request `7ef0d94b`. The version check failed.              |
+| Report using v9 without renewed acceptance      | 403, `acknowledgment`, request `d3e38bee`. Cedar denied it. The trip stayed at v9.   |
+| Companion accepted the new task                 | v10. A separate read-only check of the same policy showed Allow.                     |
+| Companion confirmed the fictional request       | Operation `d4031a64` committed v11. The owner's reload returned v11 with one report. |
+
+A separate integration test posts the same operation twice concurrently. One response is a replay and the history has a single entry. A browser test drops the response **after** the server commits and checks that the client reads the receipt without creating the trip again. The recording and the automated concurrency test are distinct runs.
+
+## Local responsiveness
+
+Windows x64, Ryzen 5 5600H, Node 24.22.1, local PostgreSQL 18.7, five runtime connections. `npm run test:capacity` uses an isolated loopback HTTP service and database port 54867. It checks the role-visible data on every request. Two trips are shared, the remaining trips are solo. The synthetic setup clock advances once between signup batches. No remote target or model request is used.
+
+Fresh database and service startup took 11.12 seconds. The table covers authorized trip reads in concurrent batches. One first batch precedes each warm series. The 95th percentile uses the nearest rank.
+
+| Sessions | Trips | First batch max | Warm reads |   Median |      p95 |      Max |
+| -------: | ----: | --------------: | ---------: | -------: | -------: | -------: |
+|        5 |     3 |        102.7 ms |        100 |  28.3 ms |  40.0 ms | 285.0 ms |
+|       25 |    23 |        138.7 ms |        125 | 100.4 ms | 131.9 ms | 151.3 ms |
+|      100 |    98 |        517.3 ms |        300 | 427.5 ms | 610.2 ms | 644.4 ms |
+
+In one clean Chrome context the signed-out example displayed its deadline and sample-message button in 332 ms on the first navigation, then 109, 110, 97 and 98 ms. A separate run measured 344, 126, 95, 95 and 108 ms. Timing starts with navigation on an already running local service. An automatic companion refresh took about 16 seconds from the start of the owner’s preview. These tests do not measure Internet traffic or guarantee throughput.
+
+## Live Meta tests
+
+The [24 synthetic cases](../tests/cases.ts) have independently written expected fields. The [benchmark](../scripts/muse-benchmark.ts) sends each case to Ember and Spark with minimal reasoning effort. It tests only the designated fields per case, plus source availability and specific unsupported-time flags. The adapter makes one non-streamed call per attempt. Durations include the network and adapter, excluding browser rendering. Medians and maxima are for returned results. Timeouts are counted separately.
+
+| Format           | Model     | Returned | Matched all designated fields | Timeouts |  Median | Max returned |
+| ---------------- | --------- | -------: | ----------------------------: | -------: | ------: | -----------: |
+| Initial          | Ember 1.1 |    24/24 |                         21/24 |        0 | 1.816 s |      3.236 s |
+| Initial          | Spark 1.3 |     8/24 |                          5/24 |       16 | 4.732 s |      6.800 s |
+| Numbered clauses | Ember 1.1 |    24/24 |                         23/24 |        0 | 1.628 s |      2.685 s |
+| Numbered clauses | Spark 1.3 |    23/24 |                         23/24 |        1 | 3.883 s |      6.931 s |
+
+The revised format asks for clause numbers instead of long model-written extracts. Ember missed the expected pickup mode on `mode-moving`. That family routes to Spark. Spark timed out on `operator-vague` after 7.011 seconds. Neither run triggered the benchmark's limited unsupported-time flags. This is a small field-level check. It does not measure full text understanding or prove the absence of errors.
+
+With an explicitly funded key configured, `node --import tsx scripts/muse-benchmark.ts --live` makes **48 paid requests**. Append a case ID to limit it to two requests. Only the current format is shipped. This command is excluded from automated tests.
+
+In a separate live browser check, Spark returned two booking suggestions in 3.577 seconds. Wonder 1.0 returned a time difference in 4.897 seconds for two contradictory pickup clauses. The test verified the actual outgoing clauses and zero trip or account writes. The app refused to resolve the conflict automatically.
+
+### Voice and recovery
+
+Nine short, synthetic 16 kHz mono WAV clips used English, Hindi and mixed speech, three per group with one noisy clip each. All nine returned, with a median of 1.889 seconds and a maximum of 3.210 seconds. A simple check looked for expected time and negation markers. Six of nine passed that limited check. The noisy Hindi example missed both six and the negation. One mixed example missed seven and another missed six. This is not a human speech accuracy measurement.
+
+The recorded browser flow used a synthetic microphone with actual Meta calls. Speech returned in 3.271 seconds and Ember proposed 19:00 in 1.884 seconds. The transcript contained the time but the sentence order was awkward. The traveler can edit it before interpretation. The recording is edited and narrated.
+
+A fresh browser profile was denied microphone permission. Typing remained available. In two controlled network tests the browser held an outgoing request while the traveler corrected the time, then held another beyond the client timeout. Both preserved the typed correction. These are induced delays, separate from the live provider timeouts above.
+
+## Open questions
+
+No consenting-user comparison against reading raw confirmations has been completed. No time-saved, money-saved, human comprehension or production capacity claim follows from these results. The local build has no hosted identity, provider approval channel, cloud failover or verified third-party data deletion guarantee.
