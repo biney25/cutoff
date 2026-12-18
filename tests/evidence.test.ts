@@ -1,7 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { terms, create } from '../packages/contracts/input'
-import { clean, estimate, looksPrivate, splitInput, suggest } from '../packages/domain/evidence'
+import {
+  clean,
+  distinctRules,
+  estimate,
+  looksPrivate,
+  splitInput,
+  suggest,
+} from '../packages/domain/evidence'
 import { practiceTerms, delhi } from '../packages/domain/practice'
 import { routeFor } from '../apps/assist/muse'
 import { validateAudio } from '../apps/assist/provider'
@@ -118,4 +125,11 @@ test('audio input permits only canonical non-silent 16k PCM and at most 20 secon
   odd.writeUInt32LE(24000, 24)
   for (const item of [silence, tooLong, odd, Buffer.from('hello'), ok.subarray(0, 5000)])
     assert.throws(() => validateAudio(item))
+})
+
+test('contrast compares the two change clauses, skipping pickup time and duplicates', () => {
+  const earlier = 'Request a pickup change before 17:00.'
+  const corrected = 'Request a pickup change before 16:55.'
+  assert.deepEqual(distinctRules([transfer, earlier, corrected].join(' ')), [earlier, corrected])
+  assert.deepEqual(distinctRules('Fixed pickup by 18:00.'), [])
 })

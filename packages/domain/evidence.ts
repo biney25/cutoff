@@ -147,13 +147,23 @@ export function absoluteTerm(text: string) {
   const op: Op = /\bbefore\s*$/i.test(text.slice(0, time[0].index)) ? 'before' : 'by'
   return { op, time: time[0].time }
 }
+// The printed pickup time and the deadline for changing that pickup are
+// different facts. Compare distinct actionable clauses only, in source order.
+export function distinctRules(text: string) {
+  const unique = new Map<string, string>()
+  for (const line of clauses(text)) {
+    const action = actionWord(line)
+    const absolute = absoluteTerm(line),
+      relative = relativeTerm(line)
+    if (!action || (!absolute && !relative)) continue
+    const id = JSON.stringify([action, absolute, relative, writtenDate(line), writtenZone(line)])
+    if (!unique.has(id)) unique.set(id, line)
+  }
+  return [...unique.values()]
+}
 export function hasConflict(text: string) {
-  const candidates = clauses(text).filter((c) => actionWord(c) && (absoluteTerm(c) || relativeTerm(c)))
-  const values = new Set(
-    candidates.map((c) => JSON.stringify([actionWord(c), absoluteTerm(c), relativeTerm(c), writtenDate(c)])),
-  )
   return (
-    values.size > 1 ||
+    distinctRules(text).length > 1 ||
     ((text.match(/\b(?:before|by)\s+(?=\d)/gi)?.length ?? 0) > 1 && /\bbefore\b.+\bbefore\b/is.test(text))
   )
 }

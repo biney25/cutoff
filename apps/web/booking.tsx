@@ -33,6 +33,7 @@ import {
   clauses,
   clean,
   defaultLabels,
+  distinctRules,
   hasConflict,
   hasAdjustment,
   privacyHint,
@@ -226,6 +227,7 @@ export function BookingForm({
   const [ctrl, control] = useState<AbortController | null>(null),
     [assistant, answer] = useState('')
   const [contrast, diff] = useState<Proposal['differences']>()
+  const [sourceLabel, labelSource] = useState(piece?.via)
   const [missingRule, setMissingRule] = useState(false)
   const firstError = useRef<HTMLDivElement>(null)
   const anchor = useRef<HTMLTextAreaElement>(null)
@@ -288,8 +290,9 @@ export function BookingForm({
         : {}),
     })
   }
-  function sourceChanged(text: string, hint?: Hint) {
+  function sourceChanged(text: string, hint?: Hint, model?: string) {
     reset()
+    labelSource(model ?? (piece ? 'Edited here' : undefined))
     const h = hint ?? suggest(text)
     const infer = !existing && (!source || f.label === defaultLabels[f.type])
     const next = proposed(
@@ -349,10 +352,7 @@ export function BookingForm({
     control(c)
     answer('')
     try {
-      const termsToCompare = lines
-        .filter((x) => /before|\bby\b/i.test(x))
-        .filter((x) => !/be ready|arrive by/i.test(x))
-        .slice(0, 2)
+      const termsToCompare = distinctRules(source).slice(0, 2)
       if (compare && termsToCompare.length < 2) {
         answer('Keep both conflicting lines together. Confirm the replacement with the provider.')
         return
@@ -369,17 +369,17 @@ export function BookingForm({
       if (c.signal.aborted || latest) return
       if (compare) {
         diff(r.differences)
-        answer('Muse highlighted the difference. Verify which clause controls.')
+        answer('Muse Wonder compared these two clauses. Verify which clause controls.')
         return
       }
       if (r.candidates.length === 1 && r.candidates[0].start === 0 && r.candidates[0].end === source.length) {
-        sourceChanged(source, r.candidates[0].hint)
+        sourceChanged(source, r.candidates[0].hint, r.model)
         answer('Muse suggestions are ready. Check them against the original words.')
       } else answer('Keep one booking per excerpt. Review the fields yourself.')
     } catch (e) {
       if (!c.signal.aborted) answer(message(e))
     } finally {
-      control(null)
+      control((current) => (current === c ? null : current))
     }
   }
   function chooseMinutes(minutes: string) {
@@ -456,7 +456,7 @@ export function BookingForm({
         <section className="panel stack quick-review">
           <div className="spread">
             <div>
-              <span className="micro">{piece?.via || 'Suggestion'}</span>
+              <span className="micro">{sourceLabel || 'Suggestion'}</span>
               <h2>{f.label}</h2>
             </div>
             <Button variant="text" onClick={() => expand(true)}>
@@ -578,7 +578,7 @@ export function BookingForm({
                 onChange={(e) => changeField({ label: e.target.value })}
               />
             </div>
-            {piece?.via && <span className="micro">{piece.via}</span>}
+            {sourceLabel && <span className="micro">{sourceLabel}</span>}
             <Field
               label="Booking terms"
               hint={`${Array.from(f.source).length}/500 · Remove names, IDs and contact details.`}
@@ -621,7 +621,7 @@ export function BookingForm({
             )}
             {assistant && <Notice>{assistant}</Notice>}
             {contrast && (
-              <div className="stack tight">
+              <div className="stack tight clause-difference">
                 <b>Difference · {contrast.field}</b>
                 <blockquote>{contrast.first}</blockquote>
                 <blockquote>{contrast.second}</blockquote>
