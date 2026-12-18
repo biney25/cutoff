@@ -61,7 +61,11 @@ export function estimate(text: string): Partial<Wall> & { place?: string; ambigu
   const place = text.match(
     /\b(Delhi|Mumbai|Kolkata|Goa|Chennai|Bengaluru|Bangalore|Hyderabad|Jaipur|London|Paris|Dubai|Tokyo|New York)\b/i,
   )?.[0]
-  const update = text.split(/\b(?:correction|actually|instead|revised to|now landing)\b/i).at(-1) ?? text
+  // "19:30 instead of 17:15" names the superseded time after the marker, so drop
+  // that phrase first. A bare "instead" or "actually" still introduces the new time.
+  const withoutSuperseded = text.replace(/\b(?:instead of|rather than)\b[^.!?\n,;]*/gi, ' ')
+  const update =
+    withoutSuperseded.split(/\b(?:correction|actually|instead|revised to|now landing)\b/i).at(-1) ?? text
   const arrivals = update
     .split(/(?<=[.!?])\s+|\n|,\s*(?:but|and)\b/i)
     .filter((s) => !/\b(pick[ -]?up|cab|driver|taxi|shuttle|hotel|tour)\b/i.test(s))

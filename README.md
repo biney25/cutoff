@@ -6,7 +6,7 @@ Cutoff reads the terms you choose to share, puts the first decision next to its 
 
 ![The Delhi example shows the 17:00 request deadline alongside the original wording and the 19:20 ready time.](docs/screens/sample.webp)
 
-[Short write-up](docs/SUBMISSION.md) · [Review walkthrough](docs/REVIEW.md) · [Test results](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Credits and AI disclosure](THIRD_PARTY_NOTICES.md)
+**[Demo video (under 3 minutes)](https://www.youtube.com/watch?v=VIDEO_ID)** · [Short write-up](docs/SUBMISSION.md) · [Review walkthrough](docs/REVIEW.md) · [Test results](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Credits and AI disclosure](THIRD_PARTY_NOTICES.md)
 
 ## Run it locally
 

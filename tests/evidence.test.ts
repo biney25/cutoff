@@ -35,6 +35,12 @@ test('an unstructured paragraph preserves the actual clauses and separates multi
   assert.equal(estimate('I will land at seven').time, '')
   assert.equal(estimate('I will land at seven').ambiguous, true)
   assert.equal(estimate('I thought 18:00. Actually 20:45.').time, '20:45')
+  // The superseded time follows "instead of", so it must never become the estimate.
+  assert.equal(estimate('Landing at 7:30 pm instead of 5:15').time, '19:30')
+  assert.equal(estimate('Now landing 19:00 instead of 17:15.').time, '19:00')
+  assert.equal(estimate('Instead of 17:15, we now land at 19:00').time, '19:00')
+  assert.equal(estimate('Landing 19:00 rather than 17:15').time, '19:00')
+  assert.equal(estimate('Delayed. Instead, landing at 19:30').time, '19:30')
   assert.equal(estimate('दिल्ली में शाम सात बजे').time, '19:00')
   assert.equal(estimate('ETA 19:00 IST').zone, '')
   assert.equal(

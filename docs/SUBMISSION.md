@@ -1,5 +1,7 @@
 # Cutoff · The deadline before the delay
 
+**[Watch the demo video (under 3 minutes)](https://www.youtube.com/watch?v=VIDEO_ID)**
+
 **132 minutes until landing. 12 minutes to act.** At 16:48 in Delhi, winter fog moves a traveler’s expected landing to 19:00. Their fixed ride is at 18:00. Buried in the confirmation is a more urgent line.
 
 > Request a pickup change before 17:00.
@@ -27,6 +29,21 @@ The Node service runs **AWS open-source Cedar 4.16.0** locally. It evaluates per
 ## What changed in testing
 
 We shortened the Meta response format so models could point to numbered clauses. Spark went from eight completed responses to 23 across the same 24 synthetic cases. One still timed out. Voice tests missed several time or negation cues. The transcript remains editable, and the traveler checks each term before Cutoff uses it. A comparison test also caught an easy mistake to make when reading a booking. Only the two change clauses belong in a deadline comparison.
+
+We also fixed a parsing bug found in review. An update like “landing at 7:30 pm instead of 5:15” used to suggest 05:15, the superseded time. Cutoff now ignores the time after “instead of” or “rather than” and proposes 19:30. The traveler still confirms the arrival before it is used.
+
+## AI tools we used
+
+- **OpenAI Codex** for implementation, design integration, debugging, testing, documentation, demo scripting and editing.
+- **Claude** (Anthropic) for code review, the “instead of” parsing fix and its tests, and these submission updates.
+- **OpenAI image generation** for the original travel objects.
+- **Dot** for developing the landing concept with the team.
+- **Meta Model API** at runtime, only when a traveler opts in: Muse Voice Transcribe 1.0, Ember 1.1, Spark 1.3 and Wonder 1.0. They propose values. They never confirm terms, grant access or save a trip.
+- **eSpeak NG** for synthetic voice test fixtures and **Kokoro-82M** for the demo video narration.
+
+Full credits and licenses are in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+## Limits
 
 This is a local event build with fictional data. It cannot track a plane, contact a driver, grant a refund or verify a new reservation. No one has measured time saved by real travelers.
 
