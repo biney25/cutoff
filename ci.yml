@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Also run the Playwright browser journeys
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, types, build, logic and API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      # Domain and input rules, then PostgreSQL + Cedar against a fresh embedded database.
+      - run: npm test
+
+  proofs:
+    name: Cedar Analysis proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CVC5_VERSION: 1.3.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            tools/cedar-proofs/target
+          key: cedar-proofs-${{ hashFiles('tools/cedar-proofs/Cargo.lock') }}
+      # cedar-policy-symcc talks to the cvc5 SMT solver. Use the official static release.
+      - name: Install cvc5
+        run: |
+          curl -sSfL -o cvc5.zip "https://github.com/cvc5/cvc5/releases/download/cvc5-${CVC5_VERSION}/cvc5-Linux-x86_64-static.zip"
+          unzip -q cvc5.zip -d "$RUNNER_TEMP/cvc5"
+          CVC5_BIN=$(find "$RUNNER_TEMP/cvc5" -type f -name cvc5 | head -1)
+          test -n "$CVC5_BIN" || { echo "cvc5 executable not found in the release archive"; exit 1; }
+          chmod +x "$CVC5_BIN"
+          echo "CVC5=$CVC5_BIN" >> "$GITHUB_ENV"
+      - run: '"$CVC5" --version | head -1'
+      - name: Prove the access rules
+        run: cargo run --quiet --release --locked --manifest-path tools/cedar-proofs/Cargo.toml
+
+  browser:
+    name: Browser journeys
+    # Manual only. Argon2 sign-up steps can exceed the 8-second UI timeouts on small runners.
+    if: github.event_name == 'workflow_dispatch' && inputs.browser
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e
