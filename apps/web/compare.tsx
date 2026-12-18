@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpDown, Check, ChevronDown, Mic, Sparkles } from 'lucide-react'
 import { useSpace } from './workspace'
-import { Back, Button, Choice, Field, Notice, TimeFields, Title, useDirty } from './ui'
+import { Back, BIcon, Button, Choice, Field, Notice, TimeFields, Title, useDirty } from './ui'
 import { Speak } from './voice'
 import { decide, difference, nextAction } from '../../packages/domain/decide'
 import { dateTime, resolve, shortDate, type Moment, type Wall } from '../../packages/domain/time'
@@ -277,13 +277,16 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
           {rows.map(({ before, after, changed }) => (
             <article key={before.b.id} className="panel stack tight compare-pair">
               <div className="spread">
-                <h3>{before.b.label}</h3>
+                <h3 className="row">
+                  <BIcon type={before.b.type} />
+                  {before.b.label}
+                </h3>
                 {changed && <span className="chip warning">Decision changes</span>}
               </div>
               <div className="compare-grid">
                 <Result title={t ? 'Saved' : 'Current'} d={before} time={saved} />
                 <ArrowRight size={18} />
-                <Result title="Preview" d={after} time={candidate} />
+                <Result key={candidate.ms} title="Preview" d={after} time={candidate} />
               </div>
               {before.b.work.accepted && (
                 <small>

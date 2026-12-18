@@ -74,6 +74,7 @@ export function InfoPage({ policy = false }: { policy?: boolean }) {
   return (
     <Page narrow>
       <Title
+        art={policy ? 'folio' : 'map'}
         kicker="Cutoff guide"
         sub={
           policy ? 'Choose what you share, keep or remove.' : 'A quick guide to checking booking deadlines.'

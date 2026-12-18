@@ -22,6 +22,7 @@ export type Draft = {
   leftover: string[]
   voice: boolean
   fromSpeech: boolean
+  intake?: { queue: Piece[]; leftover: string[]; snippets?: string[] }
   selected?: string
   suggestion?: Partial<Wall> & { place?: string; ambiguous?: boolean }
   manual?: boolean

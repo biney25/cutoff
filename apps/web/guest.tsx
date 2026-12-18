@@ -361,6 +361,7 @@ export function Check() {
       ...guest,
       plan: { ...plan, bookings },
       input: '',
+      intake: undefined,
       queue: screen === 'review' ? queue.slice(1) : queue,
       fromSpeech: false,
     })
@@ -387,6 +388,7 @@ export function Check() {
     return (
       <Page narrow>
         <Title
+          art="folio"
           kicker="Saved privately"
           sub="If you already contacted a provider, record it on the decision before handing it over."
         >
@@ -473,7 +475,14 @@ export function Check() {
             skip={
               screen === 'review'
                 ? () => {
-                    setGuest({ ...guest, queue: queue.slice(1), leftover: [...leftover, queue[0].text] })
+                    setGuest({
+                      ...guest,
+                      input: '',
+                      intake: undefined,
+                      fromSpeech: false,
+                      queue: queue.slice(1),
+                      leftover: [...leftover, queue[0].text],
+                    })
                     goto(queue.length > 1 ? 'review' : 'decisions', undefined, true)
                   }
                 : undefined

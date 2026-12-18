@@ -1,9 +1,9 @@
+import { JourneyScene, TravelArt } from './travel-art'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowRight,
-  Bookmark,
   ChevronRight,
   Clock3,
   CloudFog,
@@ -93,9 +93,7 @@ export function TripList() {
         {create.notice}
         {!items.length && (
           <div className="panel empty-trip stack">
-            <span className="icon-tile">
-              <Bookmark size={21} />
-            </span>
+            <TravelArt item="folio" />
             <h2>No trips saved yet</h2>
             <p>
               Check an arrival before deciding to save it. Your temporary check stays private to this tab.
@@ -143,6 +141,7 @@ export function TripList() {
                 : 'Start at the original 17:15 arrival. Try a delay, share with a companion and correct a deadline using simulated time.'}
             </p>
           </div>
+          <JourneyScene kind="practice" />
           <Button
             variant="secondary"
             disabled={!practice && full}
@@ -176,7 +175,11 @@ export function Join() {
   }
   return (
     <Page narrow>
-      <Title kicker="Private invitation" sub="This link doesn’t add you to a trip until you choose to join.">
+      <Title
+        art="paper"
+        kicker="Private invitation"
+        sub="This link doesn’t add you to a trip until you choose to join."
+      >
         {valid ? 'Join as a companion' : 'Invite unavailable'}
       </Title>
       <section className="panel stack">
@@ -253,7 +256,7 @@ function People() {
   }
   return (
     <div className="stack">
-      <Title kicker="Access" sub="One owner and one optional companion can share this trip.">
+      <Title art="folio" kicker="Access" sub="One owner and one optional companion can share this trip.">
         People
       </Title>
       <section className="panel stack">
@@ -439,6 +442,7 @@ function HistoryPage({ eventId }: { eventId?: string }) {
                 {roleName(e.by, role)} ·{' '}
                 {e.practiceAt ? 'Practice ' + wallNow(e.practiceAt, 'Asia/Kolkata') + ' · ' : ''}
                 {new Date(e.at).toLocaleString('en-GB')}
+                {e.event === 'Traveler report' && <span className="report-reference"> · Ref {e.ref}</span>}
               </p>
             </div>
             <ChevronRight size={17} />
@@ -466,7 +470,9 @@ function SettingsPage() {
   const disabled = !!pending || !fresh || stale
   return (
     <div className="stack">
-      <Title kicker="Owner controls">Trip settings</Title>
+      <Title art="folio" kicker="Owner controls">
+        Trip settings
+      </Title>
       {stale && (
         <Notice tone="warn">
           Latest trip · {t.title}, {t.place}, {t.cause || 'no cause'}.{' '}

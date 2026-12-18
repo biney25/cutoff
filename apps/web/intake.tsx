@@ -1,3 +1,4 @@
+import { JourneyScene } from './travel-art'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Mic, PenLine, Sparkles, ArrowRight, ShieldCheck, FileText, X } from 'lucide-react'
@@ -65,8 +66,8 @@ export function Intake() {
     [reading, read] = useState(false),
     [slow, setSlow] = useState(false)
   const [reset, setReset] = useState(false)
-  const [more, setMore] = useState(false)
-  const [snippets, setSnippets] = useState<string[]>([''])
+  const [more, setMore] = useState(!!guest.intake?.snippets)
+  const [snippets, setSnippets] = useState<string[]>(guest.intake?.snippets ?? [''])
   const input = useRef<HTMLTextAreaElement>(null)
   const request = useRef<AbortController | null>(null)
   const loc = useLocation()
@@ -102,10 +103,13 @@ export function Intake() {
   function next(proposal?: Proposal, manual = false) {
     const { pieces, extra } = proposals(parts.excerpts, proposal)
     const proposed = proposal?.arrival ?? estimate(parts.update)
-    const waiting = [...guest.queue, ...pieces]
+    // Going back to edit an update replaces that attempt. Retain any older
+    // unmatched words without enqueueing the same booking a second time.
+    const previous = guest.intake ?? guest
+    const waiting = [...previous.queue, ...pieces]
     const count = 3 - guest.plan.bookings.length
     const leftover = [
-      ...guest.leftover,
+      ...previous.leftover,
       ...parts.leftover,
       ...extra,
       ...waiting.slice(count).map((p) => p.text),
@@ -113,6 +117,7 @@ export function Intake() {
     setGuest((g) => ({
       ...g,
       input: text,
+      intake: { queue: previous.queue, leftover: previous.leftover, snippets: more ? snippets : undefined },
       voice: false,
       fromSpeech: speech,
       queue: waiting.slice(0, count),
@@ -152,13 +157,16 @@ export function Intake() {
     }
   }
   return (
-    <Page narrow>
-      <Title
-        kicker="Temporary check · unsaved"
-        sub="Describe your new arrival or paste the lines about changes and late arrivals. No account needed."
-      >
-        What changed?
-      </Title>
+    <Page className="entry-page check-page">
+      <div className="entry-copy">
+        <Title
+          kicker="Temporary check · unsaved"
+          sub="Describe your new arrival or paste the lines about changes and late arrivals. No account needed."
+        >
+          What changed?
+        </Title>
+        <JourneyScene kind="check" />
+      </div>
       <div className="stack">
         {loc.state?.lost && (
           <Notice tone="warn">That temporary check is no longer available. Start a new one here.</Notice>
@@ -195,6 +203,20 @@ export function Intake() {
               variant="text"
               onClick={() => {
                 cancel()
+                if (more) {
+                  const merged = [text, ...snippets].filter((v) => v.trim()).join('\n')
+                  if (merged.length > 2000 || (speech && snippets.some(Boolean))) {
+                    fail(
+                      speech
+                        ? 'Keep spoken estimates separate from written terms. Clear the extra excerpts to switch.'
+                        : 'There is too much to combine. Shorten the excerpts first.',
+                    )
+                    return
+                  }
+                  setText(merged)
+                  setSnippets([''])
+                }
+                fail('')
                 setMore(!more)
               }}
             >
@@ -247,7 +269,7 @@ export function Intake() {
             </Button>
           </Notice>
         )}
-        <div className="panel stack">
+        <div className="intake-options stack">
           {enabled ? (
             <>
               <div className="actions">
@@ -405,16 +427,18 @@ export function ArrivalForm() {
   return (
     <Page narrow>
       <Back onClick={() => go(pathname, { state: { screen: 'setup' } })}>Your update</Back>
-      <Title kicker="Temporary check · unsaved" sub={guest.explanation}>
+      <Title art="paper" kicker="Temporary check · unsaved" sub={guest.explanation}>
         When will you land?
       </Title>
       <div className="stack">
-        {guest.input && (
+        {(guest.input || guest.intake?.snippets?.some(Boolean)) && (
           <details className="panel original" open>
             <summary>
               Your words <X size={16} />
             </summary>
-            <blockquote>{guest.input}</blockquote>
+            <blockquote>
+              {[guest.input, ...(guest.intake?.snippets ?? [])].filter(Boolean).join('\n')}
+            </blockquote>
           </details>
         )}
         {queue.length > 0 && (

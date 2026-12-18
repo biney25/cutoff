@@ -1,0 +1,650 @@
+/* The same paper, editorial type and real objects continue past the example. */
+.entry-page.page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(56px, 7vw, 100px);
+  align-items: start;
+  padding-block: clamp(60px, 10svh, 116px) 76px;
+}
+.entry-page > .entry-copy {
+  position: sticky;
+  top: 36px;
+  min-width: 0;
+}
+.entry-page .entry-copy .page-title {
+  margin: 0;
+}
+.entry-copy .page-title h1 {
+  font-size: clamp(3rem, 4.7vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.036em;
+}
+.entry-copy .page-title .lede {
+  font-size: 1.125rem;
+  line-height: 1.56;
+  max-width: 39ch;
+  letter-spacing: 0;
+  margin-top: 22px;
+}
+.entry-copy .eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.026em;
+  font-weight: 550;
+  text-transform: none;
+  color: var(--muted);
+}
+.entry-copy .eyebrow::before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  background: var(--rust);
+  border-radius: 50%;
+}
+.entry-page.auth-page {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr);
+  max-width: 1040px;
+}
+.auth-page .auth-shell {
+  padding-block: 26px 0;
+  border-top: 1px solid var(--hair);
+}
+.auth-page .auth-links {
+  font-size: 0.875rem;
+}
+.auth-links a,
+.intake-options .btn.text {
+  text-decoration-color: var(--hair);
+  text-underline-offset: 6px;
+}
+.auth-links a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.check-page .composer {
+  padding: 22px 24px 10px;
+  border-radius: 16px;
+}
+.check-page .composer textarea {
+  font-size: 1.06rem;
+  line-height: 1.62;
+  padding: 12px 0;
+  min-height: 178px;
+}
+.check-page .composer-actions {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.check-page .composer-actions .btn {
+  font-size: 0.875rem;
+  min-height: 44px;
+  padding: 4px 0;
+}
+.check-page .intake-options {
+  gap: 15px;
+  padding: 8px 0;
+}
+.check-page .intake-options .choice {
+  font-weight: 500;
+  font-size: 0.87rem;
+}
+.check-page > .stack > .spread {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.page-title.has-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(86px, 19%);
+  align-items: center;
+  gap: 18px;
+}
+.page-title.has-art > img {
+  width: 100%;
+  object-fit: contain;
+  max-height: 112px;
+}
+.page-title.has-art .art-folio {
+  rotate: -8deg;
+}
+.page-title.has-art .art-map {
+  rotate: 5deg;
+}
+.journey-scene {
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+  perspective: 900px;
+}
+.travel-art {
+  pointer-events: none;
+  user-select: none;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 12px #1b241c1c);
+}
+.journey-scene img {
+  position: absolute;
+  height: auto;
+  transform-origin: center;
+  will-change: transform;
+}
+.scene-check {
+  width: 94%;
+  margin-top: 12%;
+  aspect-ratio: 1.59;
+}
+.scene-check .art-map {
+  width: 92%;
+  bottom: 0;
+  left: 2%;
+  rotate: -5deg;
+}
+.scene-check .art-paper {
+  width: 38%;
+  top: 1%;
+  right: 2%;
+  filter: drop-shadow(0 25px 10px #2725143d);
+}
+.scene-account {
+  width: 78%;
+  max-width: 360px;
+  margin-top: 10%;
+  aspect-ratio: 1.18;
+}
+.scene-account .art-bag {
+  width: 46%;
+  top: 0;
+  right: 10%;
+  rotate: 12deg;
+}
+.scene-account .art-folio {
+  width: 46%;
+  bottom: 1%;
+  left: 12%;
+  rotate: -21deg;
+  filter: drop-shadow(0 17px 16px #10130d2b);
+}
+.scene-practice {
+  width: 180px;
+  aspect-ratio: 1.36;
+  flex: none;
+}
+.scene-practice .art-pass {
+  width: 67%;
+  right: 0;
+  top: 0;
+  rotate: 13deg;
+}
+.scene-practice .art-taxi {
+  width: 90%;
+  bottom: 0;
+  left: 1%;
+  filter: drop-shadow(0 7px 5px #10171522);
+}
+.booking-icon {
+  display: inline-flex;
+  width: 54px;
+  height: 45px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.booking-icon img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 4px #1c241e19);
+  transition: transform 0.38s var(--ease);
+}
+.book-line:is(:hover, :focus-visible) img {
+  transform: rotate(-5deg) scale(1.12);
+}
+.compare-pair .booking-icon {
+  width: 46px;
+  height: 35px;
+}
+.compare-pair .spread h3 {
+  font-weight: 650;
+}
+.empty-trip.panel {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  padding: 48px 22% 48px 0;
+}
+.empty-trip .art-folio {
+  width: min(19%, 138px);
+  height: auto;
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  translate: 0 -50%;
+}
+.empty-trip.panel h2 {
+  font-size: clamp(1.65rem, 3vw, 2.4rem);
+}
+.empty-trip p {
+  max-width: 49ch;
+}
+.practice-banner .journey-scene + .btn {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.practice-banner .journey-scene + .btn:hover:not(:disabled) {
+  color: white;
+  background: var(--green2);
+}
+.message-view > .back {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+.message-view .message-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.message-title img {
+  width: 60px;
+  height: 42px;
+  filter: drop-shadow(0 5px 4px #1c241e19);
+}
+.message-view .btn.primary {
+  background: var(--rust);
+  border-color: var(--rust);
+}
+.message-view .btn.primary:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.message-view textarea {
+  font-size: 1.125rem;
+  line-height: 1.56;
+  padding: 16px;
+}
+.message-view .decision-layout > .panel {
+  background: transparent;
+  padding-inline: 0;
+  border-radius: 0;
+  border-inline: none;
+}
+.report-reference {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1099px) {
+  .entry-page.page {
+    gap: 48px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+  .entry-copy .page-title h1 {
+    font-size: clamp(2.75rem, 5.1vw, 3.4rem);
+  }
+  .check-page .intake-options .actions {
+    gap: 10px;
+  }
+  .check-page .intake-options .actions .btn {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 919px) {
+  .entry-page.page {
+    display: block;
+    max-width: 660px;
+    padding-block: 40px 72px;
+  }
+  .entry-page.auth-page {
+    max-width: 580px;
+  }
+  .entry-page > .entry-copy {
+    position: relative;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26%;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+  .entry-copy .journey-scene {
+    width: 100%;
+    margin-top: 0;
+  }
+  .entry-copy .page-title .lede {
+    margin-top: 14px;
+    font-size: 1rem;
+  }
+  .entry-copy .page-title h1 {
+    font-size: clamp(2.25rem, 6.25vw, 3rem);
+  }
+  .entry-copy .page-title .eyebrow {
+    margin-bottom: 9px;
+  }
+  .practice-banner .journey-scene {
+    width: 138px;
+  }
+}
+@media (max-width: 767px) {
+  .page-title.has-art > img {
+    justify-self: center;
+    width: 88%;
+  }
+  .entry-copy .journey-scene {
+    overflow: clip;
+    overflow-clip-margin: 10px;
+  }
+
+  .page h1,
+  .entry-copy .page-title h1 {
+    font-size: 2rem;
+    line-height: 1.125;
+    letter-spacing: -0.028em;
+  }
+  .page-title.has-art {
+    grid-template-columns: minmax(0, 1fr) 20%;
+    gap: 10px;
+  }
+  .page-title.has-art > img {
+    max-height: 74px;
+  }
+  .auth-page .auth-shell {
+    padding-top: 18px;
+    gap: 14px;
+  }
+  .entry-page.page {
+    padding-block: 32px 56px;
+  }
+  .entry-page > .entry-copy {
+    grid-template-columns: 1fr;
+    gap: 0;
+    display: block;
+    margin-bottom: 22px;
+  }
+  .entry-copy .journey-scene {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    width: min(24%, 105px);
+  }
+  .entry-copy .eyebrow {
+    font-size: 0.755rem;
+  }
+  .entry-copy h1 {
+    max-width: 74%;
+  }
+  .entry-copy .page-title .lede {
+    margin-top: 20px;
+    max-width: 100%;
+  }
+  .entry-copy .scene-account {
+    max-width: 94px;
+    top: -10px;
+  }
+  .entry-copy .scene-check {
+    top: 7px;
+  }
+  .check-page .composer {
+    padding: 17px 15px 8px;
+  }
+  .check-page .composer textarea,
+  .message-view textarea {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .check-page .composer textarea {
+    min-height: 128px;
+  }
+  .check-page .composer-actions {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .check-page .composer-actions .btn {
+    font-size: 0.81rem;
+    gap: 6px;
+    line-height: 1.24;
+  }
+  .check-page .intake-options .actions .btn {
+    width: 100%;
+  }
+  .check-page .intake-options {
+    padding-block: 0;
+  }
+  .empty-trip.panel {
+    padding: 32px 0;
+  }
+  .empty-trip .art-folio {
+    top: 22px;
+    right: 4%;
+    translate: none;
+    width: 16%;
+    max-height: 83px;
+  }
+  .empty-trip h2 {
+    max-width: 75%;
+  }
+  .practice-banner .journey-scene {
+    display: none;
+  }
+  .message-title img {
+    width: 44px;
+    height: 30px;
+  }
+  .message-view .message-title {
+    gap: 10px;
+  }
+}
+@media (max-width: 374px) {
+  .entry-copy .eyebrow {
+    font-size: 0.712rem;
+    gap: 7px;
+  }
+  .entry-copy h1 {
+    max-width: 72%;
+  }
+  .entry-copy .page-title .lede {
+    margin-top: 14px;
+  }
+  .entry-copy .scene-check {
+    top: 16px;
+  }
+  .check-page .composer-actions .btn {
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-scene .art-map {
+    animation: unfold 0.82s var(--ease) both;
+  }
+  .journey-scene .art-paper {
+    animation: arrive 0.97s 0.06s var(--ease) both;
+  }
+  .journey-scene .art-bag {
+    animation: roll-in 0.83s var(--ease) both;
+  }
+  .journey-scene .art-folio,
+  .page-title > .travel-art,
+  .empty-trip .travel-art {
+    animation: lay-down 0.72s 0.06s var(--ease) both;
+  }
+  .journey-scene .art-taxi {
+    animation: park 0.8s var(--ease) both;
+  }
+  .journey-scene .art-pass {
+    animation: lay-down 0.7s 0.13s var(--ease) both;
+  }
+  .entry-page:focus-within .scene-check .art-paper {
+    translate: 4% -12%;
+    rotate: -5deg;
+  }
+  .journey-scene .art-paper {
+    transition:
+      translate 0.58s var(--ease),
+      rotate 0.58s var(--ease);
+  }
+  .entry-page:has([aria-busy='true']) .scene-check .art-paper {
+    animation: bank 1.95s ease-in-out infinite alternate;
+  }
+  .booking-icon img {
+    animation: token-in 0.54s var(--ease) backwards;
+  }
+  .message-title img {
+    animation: arrive 0.74s var(--ease) both;
+  }
+  .arrival-value b,
+  .decision h2 span,
+  .correction .row b,
+  .compare-side:last-child {
+    animation: time-in 0.44s var(--ease) backwards;
+  }
+  .correction .row svg,
+  .compare-grid > svg {
+    animation: advance 0.6s 0.13s var(--ease) backwards;
+  }
+  .btn > svg:last-child,
+  .trip-next > svg,
+  .book-line > svg {
+    transition: translate 0.26s var(--ease);
+  }
+  .btn:is(:hover, :focus-visible):not(:disabled) > svg.lucide-arrow-right,
+  .trip-link:hover .trip-next > svg,
+  .book-line:hover > svg {
+    translate: 3px 0;
+  }
+  .btn:active:not(:disabled) {
+    scale: 0.98;
+  }
+  .btn {
+    transition:
+      scale 0.18s var(--ease),
+      color 0.18s,
+      background-color 0.18s,
+      border-color 0.18s;
+  }
+  .accordion details[open] > p,
+  .proof[open] > .stack,
+  .notice,
+  .correction,
+  dialog[open] {
+    animation: reveal 0.25s var(--ease);
+  }
+  dialog[open]::backdrop {
+    animation: fade-in 0.22s ease;
+  }
+  .tabs a.current {
+    animation: underline 0.32s var(--ease);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 38px, -195px) rotateY(46deg) rotateX(35deg);
+  }
+  66% {
+    opacity: 1;
+    transform: translate3d(-2px, -6px, 0) rotateY(-6deg) rotateX(-6deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(-95%, 78%, 0) scale(0.46) rotate(42deg);
+  }
+  56% {
+    opacity: 1;
+    transform: translate3d(-12%, -12%, 0) scale(1.04) rotate(-11deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes bank {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(7%, -12%, 0) rotate(-9deg);
+  }
+}
+@keyframes park {
+  0% {
+    opacity: 0;
+    transform: translate(48%, -10%) scale(0.65);
+  }
+  72% {
+    transform: translate(-2%, 2%) rotate(-2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes roll-in {
+  0% {
+    opacity: 0;
+    transform: translate(62%, -25%) rotate(-22deg);
+  }
+  74% {
+    opacity: 1;
+    transform: translate(-3%, 2%) rotate(2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lay-down {
+  from {
+    opacity: 0;
+    transform: translateY(-22%) rotate(-13deg) scale(1.04);
+  }
+  70% {
+    transform: translateY(3%) rotate(2deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes token-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px) rotate(8deg) scale(0.88);
+  }
+}
+@keyframes time-in {
+  from {
+    transform: perspective(560px) rotateX(-17deg) translateY(6px);
+  }
+}
+@keyframes advance {
+  from {
+    opacity: 0;
+    translate: -10px 0;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes underline {
+  from {
+    border-color: transparent;
+  }
+}
+.clause-difference {
+  border-left: 2px solid var(--rust);
+  padding: 8px 0 8px 18px;
+}
+.clause-difference blockquote {
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}

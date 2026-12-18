@@ -21,33 +21,13 @@ import {
   ShieldCheck,
   TriangleAlert,
   X,
-  CarFront,
-  BedDouble,
-  Tickets,
-  MapPin,
 } from 'lucide-react'
-import type { Category } from '../../packages/domain/types'
+import { TravelArt, type TravelItem } from './travel-art'
 import { choices, local, shortDate, type Moment, type Wall } from '../../packages/domain/time'
 import { ApiError, message, Uncertain, commit, reconcile, type Pending, type Update } from './api'
 
 export const categoriesUI = { transfer: 'Pickup', stay: 'Stay', activity: 'Activity', other: 'Other' }
-export const bookingIcon = { transfer: CarFront, stay: BedDouble, activity: Tickets, other: MapPin }
-export function BIcon({ type }: { type: Category }) {
-  const Icon = bookingIcon[type]
-  return (
-    <span className={'booking-icon ' + type}>
-      <Icon size={21} />
-    </span>
-  )
-}
-export function Mark() {
-  return (
-    <Link className="brand" to="/" aria-label="Cutoff home">
-      <img src="/mark.svg" alt="" width="36" height="36" />
-      Cutoff
-    </Link>
-  )
-}
+export { BookingArt as BIcon } from './travel-art'
 export function Notice({
   children,
   tone = 'info',
@@ -135,19 +115,22 @@ export function Title({
   children,
   sub,
   action,
+  art,
 }: {
+  art?: TravelItem
   kicker?: ReactNode
   children: ReactNode
   sub?: ReactNode
   action?: ReactNode
 }) {
   return (
-    <header className="page-title">
+    <header className={'page-title' + (art ? ' has-art' : '')}>
       <div>
         {kicker && <div className="eyebrow">{kicker}</div>}
         <h1 tabIndex={-1}>{children}</h1>
         {sub && <div className="lede">{sub}</div>}
       </div>
+      {art && <TravelArt item={art} />}
       {action && <div className="actions">{action}</div>}
     </header>
   )
@@ -235,7 +218,11 @@ export function Confirm({
     </Modal>
   )
 }
-export function useDirty(dirty: boolean, onDiscard?: () => void) {
+export function useDirty(
+  dirty: boolean,
+  onDiscard?: () => void,
+  copy?: { title: string; description: string },
+) {
   const bypass = useRef(false)
   const blocker = useBlocker(() => dirty && !bypass.current)
   useEffect(() => {
@@ -259,14 +246,14 @@ export function useDirty(dirty: boolean, onDiscard?: () => void) {
     dialog:
       blocker.state === 'blocked' ? (
         <Confirm
-          title="Discard changes?"
+          title={copy?.title ?? 'Discard changes?'}
           cancel={() => blocker.reset()}
           confirm={() => {
             onDiscard?.()
             blocker.proceed()
           }}
         >
-          <p>Leaving now will discard unsaved changes to this form.</p>
+          <p>{copy?.description ?? 'Leaving now will discard unsaved changes to this form.'}</p>
         </Confirm>
       ) : null,
   }
@@ -333,7 +320,7 @@ export function Unavailable({
   const unavailable = error instanceof ApiError && error.status === 404
   return (
     <Page narrow>
-      <Title kicker="Cutoff" sub={error ? message(error) : 'This address doesn’t lead to a page.'}>
+      <Title art="map" kicker="Cutoff" sub={error ? message(error) : 'This address doesn’t lead to a page.'}>
         {unavailable ? 'Trip unavailable' : error ? 'Unable to load this page' : 'Page not found'}
       </Title>
       <div className="actions">

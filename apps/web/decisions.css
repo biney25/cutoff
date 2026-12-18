@@ -45,11 +45,10 @@
   flex-wrap: wrap;
 }
 .mode-strip {
-  border-radius: 14px;
-  background: #faefd9;
-  color: #6e4212;
-  padding: 13px 19px;
-  font-size: 0.92rem;
+  border-bottom: 1px solid var(--hair);
+  color: var(--muted);
+  padding: 0 0 14px;
+  font-size: 0.835rem;
   line-height: 1.4;
   margin-bottom: 28px;
 }
@@ -58,15 +57,18 @@
   display: inline-flex;
   gap: 7px;
   align-items: center;
-  font-weight: 700;
+  font-weight: 550;
+}
+.mode-strip svg {
+  color: var(--rust);
 }
 .mode-strip b {
-  color: inherit;
+  color: var(--ink);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .mode-strip.temporary {
   color: var(--green2);
-  background: var(--mint);
 }
 .example-head {
   margin: 0 0 27px;
@@ -75,10 +77,8 @@
   margin-top: 6px;
 }
 .arrival-bar {
-  background: var(--panel);
-  padding: 17px 21px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  padding: 17px 0;
+  border-block: 1px solid var(--line);
   gap: 16px;
   flex-wrap: wrap;
 }
@@ -117,8 +117,9 @@
 .toggle-set {
   display: flex;
   align-items: stretch;
-  background: #e7ede5;
-  border-radius: 14px;
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
   padding: 4px;
   gap: 5px;
   width: fit-content;
@@ -129,19 +130,17 @@
   justify-content: center;
   color: var(--muted);
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: 999px;
   padding: 8px 16px;
   min-height: 44px;
-  font-size: 0.92rem;
+  font-size: 0.835rem;
   line-height: 1.2;
   text-align: center;
-  font-weight: 650;
+  font-weight: 550;
 }
 .toggle-set button[aria-pressed='true'] {
-  background: var(--panel);
-  border-color: #89998d;
-  color: var(--ink);
-  box-shadow: 0 2px 4px #102b2011;
+  background: var(--ink);
+  color: white;
 }
 .counts {
   gap: 16px;
@@ -165,7 +164,7 @@
 .decision-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
-  gap: 27px;
+  gap: clamp(32px, 4.6vw, 72px);
   align-items: start;
 }
 .decision-layout > * {
@@ -176,35 +175,25 @@
 }
 .decision,
 .book-line {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-block: 1px solid var(--hair);
+  background: transparent;
 }
 .decision {
-  padding: clamp(22px, 2.2vw, 32px);
+  padding: 20px 0 24px;
   position: relative;
-  box-shadow: 0 5px 14px #1c3d2b06;
 }
-.decision.timed {
-  border-color: #e2b098;
-}
-.decision.timed .booking-icon,
-.decision.passed .booking-icon {
-  color: var(--rust);
-  background: var(--rose);
-}
-.decision.unknown .booking-icon {
-  color: var(--amber);
-  background: var(--sand);
+.decision .booking-icon {
+  width: 76px;
+  height: 56px;
 }
 .decision > .spread > .row {
   gap: 13px;
-  font-size: 1.09rem;
+  font-size: 1.2rem;
   letter-spacing: -0.024em;
   min-width: 0;
 }
 .decision > .spread .chip {
-  font-size: 0.93rem;
+  font-size: 0.87rem;
   padding: 8px 13px;
 }
 .decision > .micro {
@@ -212,18 +201,23 @@
   margin-top: 12px;
 }
 .decision h2 {
-  font-size: clamp(2.1rem, 3.4vw, 3rem);
-  font-weight: 520;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  margin: 23px 0 10px;
-  text-wrap: pretty;
+  font-size: clamp(2.1rem, 3.1vw, 2.82rem);
+  font-weight: 730;
+  line-height: 1.105;
+  letter-spacing: -0.034em;
+  margin: 18px 0 13px;
+  text-wrap: balance;
 }
 .decision h2 span {
   display: block;
   color: var(--rust);
-  font-style: italic;
-  font-variant-numeric: lining-nums;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 50% 0;
+}
+.decision h2 time {
+  white-space: nowrap;
 }
 .absolute,
 .holder,
@@ -326,11 +320,11 @@
   align-items: center;
   gap: 13px;
   text-decoration: none;
-  padding: 19px;
+  padding: 20px 0;
   transition: border-color 0.15s;
 }
 .book-line + .book-line {
-  margin-top: 12px;
+  border-top: none;
 }
 .book-line:hover,
 .trip-link:hover {
@@ -349,6 +343,11 @@
 .book-line > .chip {
   font-size: 0.78rem;
 }
+.evidence.panel {
+  padding: 24px 26px;
+  background: #f5f3ee;
+  border: none;
+}
 .evidence h2 {
   font-size: 1.8rem;
 }
@@ -356,8 +355,8 @@
   color: var(--pine);
 }
 .quote {
-  border-radius: 14px;
-  background: #f2f2e9;
+  border-left: 2px solid var(--hair);
+  background: var(--panel);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -403,8 +402,8 @@ blockquote {
 }
 .sample-next,
 .practice-banner {
-  padding: 26px 29px;
-  background: #e9eee4;
+  padding: 32px 36px;
+  background: #f2f1ea;
   border-radius: var(--radius);
   margin-top: 38px;
   gap: 22px;
@@ -511,7 +510,7 @@ blockquote {
 }
 .compare-side.timed,
 .compare-side.passed {
-  background: #fff0e8;
+  background: var(--rose);
 }
 .compare-side.timed .chip,
 .compare-side.passed .chip {
@@ -522,7 +521,7 @@ blockquote {
   background: var(--mint);
 }
 .compare-side.unknown {
-  background: #faf3df;
+  background: var(--sand);
 }
 .compare-side.unknown .micro {
   color: var(--amber);
@@ -668,7 +667,7 @@ progress {
   font-size: 0.85rem;
   color: var(--green);
   background: var(--mint);
-  border-radius: 9px;
+  border-radius: 999px;
   text-align: center;
   padding: 8px;
 }
@@ -696,13 +695,13 @@ progress {
     margin-bottom: 23px;
     gap: 5px 10px;
     font-size: 0.83rem;
-    padding: 12px 15px;
+    padding: 0 0 12px;
   }
   .mode-strip .btn {
     margin-top: 6px;
   }
   .arrival-bar {
-    padding: 14px 16px;
+    padding: 14px 0;
     gap: 11px;
   }
   .arrival-bar > div {
@@ -745,8 +744,11 @@ progress {
   .decision-layout {
     gap: 15px;
   }
-  .decision {
+  .evidence.panel {
     padding: 18px;
+  }
+  .decision {
+    padding: 16px 0;
   }
   .decision > .spread {
     gap: 11px;
@@ -756,16 +758,15 @@ progress {
     gap: 9px;
   }
   .decision .booking-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
+    width: 52px;
+    height: 42px;
   }
   .decision > .spread .chip {
     font-size: 0.8rem;
     padding: 7px 10px;
   }
   .decision h2 {
-    font-size: 2.02rem;
+    font-size: clamp(1.85rem, 7.8vw, 2.1rem);
     margin: 18px 0 9px;
   }
   .reason,
@@ -799,11 +800,11 @@ progress {
   }
   .book-line {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 14px;
+    padding: 16px 0;
     gap: 6px 12px;
   }
   .book-line .booking-icon {
-    width: 36px;
+    width: 46px;
     height: 36px;
   }
   .book-line > .chip {

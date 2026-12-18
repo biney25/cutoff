@@ -22,7 +22,7 @@ export function practiceTerms(adjusted = false, correction = false, independent 
           ? 'The printed pickup is 18:00. Pickup adjusts to actual landing if you provided your flight details.'
           : pickup + ' ' + change),
       minutes: 20,
-      route: '20 minutes to exit the terminal',
+      route: 'Exit the terminal and reach the pickup point',
       independent: true,
       required: adjusted ? null : delhi('18:00'),
       requiredQuote: adjusted ? '' : pickup,

@@ -1,3 +1,4 @@
+import { TravelArt } from './travel-art'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AlarmClock,
@@ -20,7 +21,19 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { BIcon, Button, Back, Confirm, CopyButton, Field, Loading, Modal, Notice, Unavailable } from './ui'
+import {
+  BIcon,
+  Button,
+  Back,
+  useDirty,
+  Confirm,
+  CopyButton,
+  Field,
+  Loading,
+  Modal,
+  Notice,
+  Unavailable,
+} from './ui'
 import { bookingPath, status, useSpace } from './workspace'
 import {
   acknowledged,
@@ -114,7 +127,7 @@ export function Arrival({ children }: { children?: ReactNode }) {
                 <ArrowRight size={15} />
               </>
             )}
-            <b>
+            <b key={a.ms}>
               <At tiny value={a} />
             </b>
             <span>
@@ -250,7 +263,7 @@ export function DecisionCard({ d, detail = false }: { d: Decision; detail?: bool
         {timed && at && (
           <>
             {' '}
-            <span>
+            <span key={at.ms}>
               {operator(b.rule!.op)} <At value={at} tiny />
             </span>
           </>
@@ -884,23 +897,24 @@ export function MessageEditor() {
   const b = plan.bookings.find((b) => b.id === current)
   const d = b && decide(b, plan.arrival, now)
   const [text, setText] = useState(() => (d ? draftMessage(d) : ''))
-  const [show, setShow] = useState(false)
   const [shorter, setShort] = useState(false)
   const [issue, setIssue] = useState('')
   const [waiting, setWaiting] = useState(false)
   const origin = useRef({ rev: t?.rev, phase: d?.obligation?.phase, template: text })
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
-  if (!b || !d) return <Unavailable privatePage={!!t} />
   const stale =
+    !d ||
     origin.current.rev !== t?.rev ||
     origin.current.phase !== d.obligation?.phase ||
     !canCompose(d, !!t?.shared, role)
   const example = mode === 'sample'
-  const close = () => {
-    if (text !== origin.current.template && !stale && !example) setShow(true)
-    else goto('detail', b.id)
-  }
+  const draftGuard = useDirty(text !== origin.current.template && !stale && !example, undefined, {
+    title: 'Discard your draft?',
+    description: 'Edits to this message aren’t saved.',
+  })
+  if (!b || !d) return <Unavailable privatePage={!!t} />
+  const close = () => goto('detail', b.id)
   async function shorten() {
     setIssue('')
     setWaiting(true)
@@ -923,7 +937,10 @@ export function MessageEditor() {
       <div className="decision-layout single-detail">
         <div className="panel stack">
           <div className="spread">
-            <h2>{example ? 'Sample message' : 'Prepare a message'}</h2>
+            <h2 className="message-title">
+              <TravelArt item="paper" />
+              {example ? 'Sample message' : 'Prepare a message'}
+            </h2>
             <Status d={d} />
           </div>
           <h3>
@@ -1006,7 +1023,13 @@ export function MessageEditor() {
               />
               <p className="hint">Cutoff won’t send this or mark it complete. Provider status is unknown.</p>
               {t && d.obligation && acknowledged(d) && (
-                <Button variant="secondary" onClick={() => goto('detail', b.id)}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    draftGuard.allow()
+                    goto('detail', b.id)
+                  }}
+                >
                   Return to record what happened
                 </Button>
               )}
@@ -1022,15 +1045,7 @@ export function MessageEditor() {
           <Evidence d={d} />
         </div>
       </div>
-      {show && (
-        <Confirm
-          title="Discard your draft?"
-          cancel={() => setShow(false)}
-          confirm={() => goto('detail', b.id)}
-        >
-          <p>Edits to this message aren’t saved.</p>
-        </Confirm>
-      )}
+      {draftGuard.dialog}
     </section>
   )
 }

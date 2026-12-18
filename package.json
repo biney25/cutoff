@@ -19,8 +19,6 @@
   },
   "dependencies": {
     "@cedar-policy/cedar-wasm": "4.16.0",
-    "@fontsource-variable/dm-sans": "5.3.1",
-    "@fontsource-variable/newsreader": "5.3.1",
     "@js-temporal/polyfill": "0.5.1",
     "@tanstack/react-query": "5.108.7",
     "argon2": "0.45.3",

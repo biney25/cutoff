@@ -1,6 +1,7 @@
+import { JourneyScene } from './travel-art'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Check, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
+import { ArrowRight, Check, Eye, EyeOff, KeyRound, ShieldCheck, UserRound } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useApp, localReturn, blank } from './context'
 import { authCall, get, message, session, ApiError } from './api'
@@ -168,23 +169,21 @@ export function Auth() {
     }
   }
   return (
-    <Page narrow className="auth-page">
+    <Page className="entry-page auth-page">
+      <div className="entry-copy">
+        <Title
+          kicker="Private workspace"
+          sub={
+            recover
+              ? 'Replace your password and get a new recovery key.'
+              : 'Save your check, keep a history and invite one trusted companion.'
+          }
+        >
+          {title}
+        </Title>
+        <JourneyScene kind="account" />
+      </div>
       <div className="auth-shell">
-        <div className="auth-intro">
-          <div className="icon-tile">
-            <LockKeyhole size={23} />
-          </div>
-          <Title
-            kicker="Private workspace"
-            sub={
-              recover
-                ? 'Replace your password and get a new recovery key.'
-                : 'Save your check, keep a history and invite one trusted companion.'
-            }
-          >
-            {title}
-          </Title>
-        </div>
         {atCheck && (
           <Notice>
             Your reviewed check stays in this tab for up to ten minutes. You’ll confirm it again before
@@ -340,7 +339,7 @@ export function Account() {
     task === 'password' ? 'Change password' : task === 'recovery' ? 'Replace recovery key' : 'Delete account'
   return (
     <Page narrow>
-      <Title kicker="Account" sub="Private account on this computer">
+      <Title art="folio" kicker="Account" sub="Private account on this computer">
         {username}
       </Title>
       <div className="stack">
