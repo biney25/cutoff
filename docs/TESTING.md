@@ -4,7 +4,7 @@ Measurements below are from synthetic runs on December 17–18, 2026. They descr
 
 ## Reproduce the main checks
 
-Use [the setup instructions](../README.md#run-it-locally) first. `npm run check` runs ESLint, TypeScript, the production build, Node tests and Playwright. The default browser run starts an isolated server on port 4186 with a new PostgreSQL directory and Meta disabled. It shuts down its database on completion. Use a normal OS user. The API tests use local database port 54864.
+Use [the setup instructions](../README.md#run-it-locally) first. `npm run check` runs ESLint, TypeScript, the production build, Node tests and Playwright. `npm run prove` runs the Cedar Analysis proofs separately and needs Rust and cvc5. The default browser run starts an isolated server on port 4186 with a new PostgreSQL directory and Meta disabled. It shuts down its database on completion. Use a normal OS user. The API tests use local database port 54864.
 
 | Area               | Evidence                                                                                                                                                                                                                                                                                                          |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -70,7 +70,7 @@ The [24 synthetic cases](../tests/cases.ts) have independently written expected 
 
 The revised format asks for clause numbers instead of long model-written extracts. Ember missed the expected pickup mode on `mode-moving`. That family routes to Spark. Spark timed out on `operator-vague` after 7.011 seconds. Neither run triggered the benchmark's limited unsupported-time flags. This is a small field-level check. It does not measure full text understanding or prove the absence of errors.
 
-With an explicitly funded key configured, `node --import tsx scripts/muse-benchmark.ts --live` makes **48 paid requests**. Append a case ID to limit it to two requests. Only the current format is shipped. This command is excluded from automated tests.
+With an explicitly funded key configured, `node --import tsx scripts/muse-benchmark.ts --live` makes **48 paid requests**. Append a case ID to limit it to two requests. Only the current format is shipped. This command is excluded from automated tests. After these runs, the arrival instruction was widened from flight arrivals to flight or train arrivals. That wording has not been benchmarked again.
 
 In a separate live browser check, Spark returned two booking suggestions in 3.577 seconds. Wonder 1.0 returned a time difference in 4.897 seconds for two contradictory pickup clauses. The test verified the actual outgoing clauses and zero trip or account writes. The app refused to resolve the conflict automatically.
 

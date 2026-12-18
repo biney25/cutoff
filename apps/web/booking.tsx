@@ -502,7 +502,7 @@ export function BookingForm({
             <blockquote>{source}</blockquote>
           </details>
           <div className="stack tight">
-            <h3>How long from landing?</h3>
+            <h3>How long from arrival?</h3>
             <div className="actions">
               {[20, 45, 70].map((n) => (
                 <Button
@@ -727,7 +727,7 @@ export function BookingForm({
               </section>
               {f.pickup !== 'adjusts' && (
                 <section className="panel stack">
-                  <h2>How long from landing?</h2>
+                  <h2>How long from arrival?</h2>
                   <p>Include the whole journey from the plane to this booking.</p>
                   <div className="actions">
                     {[20, 45, 70].map((n) => (

@@ -67,7 +67,7 @@ const privacy = [
   ],
   [
     'What the service keeps out',
-    'No email inbox, GPS, flight feed, document upload, payment or booking connection is used. The service keeps short-lived counters for request limits. Deadlines are based on the terms you confirm and cannot guarantee a provider’s response.',
+    'No email inbox, GPS, flight or train feed, document upload, payment or booking connection is used. If whoever runs this copy connects Amazon Verified Permissions, the read-only access check on practice trips also sends account and trip IDs and the trip’s access state to their AWS account, never names, terms or messages. The service keeps short-lived counters for request limits. Deadlines are based on the terms you confirm and cannot guarantee a provider’s response.',
   ],
 ]
 export function InfoPage({ policy = false }: { policy?: boolean }) {

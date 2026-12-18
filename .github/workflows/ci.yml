@@ -50,7 +50,10 @@ jobs:
         run: |
           curl -sSfL -o cvc5.zip "https://github.com/cvc5/cvc5/releases/download/cvc5-${CVC5_VERSION}/cvc5-Linux-x86_64-static.zip"
           unzip -q cvc5.zip -d "$RUNNER_TEMP/cvc5"
-          echo "CVC5=$(find "$RUNNER_TEMP/cvc5" -path '*bin/cvc5' -type f | head -1)" >> "$GITHUB_ENV"
+          CVC5_BIN=$(find "$RUNNER_TEMP/cvc5" -type f -name cvc5 | head -1)
+          test -n "$CVC5_BIN" || { echo "cvc5 executable not found in the release archive"; exit 1; }
+          chmod +x "$CVC5_BIN"
+          echo "CVC5=$CVC5_BIN" >> "$GITHUB_ENV"
       - run: '"$CVC5" --version | head -1'
       - name: Prove the access rules
         run: cargo run --quiet --release --locked --manifest-path tools/cedar-proofs/Cargo.toml

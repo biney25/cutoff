@@ -117,7 +117,7 @@ export function Arrival({ children }: { children?: ReactNode }) {
     <div className="arrival-bar">
       <PlaneLanding size={22} />
       <div>
-        <div className="micro">Estimated landing {plan.place && '· ' + plan.place}</div>
+        <div className="micro">Estimated arrival {plan.place && '· ' + plan.place}</div>
         {a ? (
           <div className="arrival-value">
             {plan.baseline && a.ms !== plan.baseline.ms && (
@@ -610,7 +610,7 @@ export function Evidence({ d, children }: { d: Decision; children?: ReactNode })
       <dl className="math">
         {a && (
           <>
-            <dt>Landing estimate</dt>
+            <dt>Arrival estimate</dt>
             <dd>
               <At value={a} />
             </dd>

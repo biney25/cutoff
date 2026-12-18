@@ -14,6 +14,8 @@ flowchart LR
   N -->|Validate again| R
   N -->|Current account and trip| C[AWS open-source Cedar]
   N -->|Authorized transaction| P[(PostgreSQL)]
+  N -.->|Optional read-only preview| V[Amazon Verified Permissions]
+  A[Cedar Analysis proofs in CI] -.->|Proves properties of| C
 ```
 
 ## Where information lives
@@ -33,7 +35,7 @@ Account expiry, link validity and retention always use the service clock. A save
 
 [Input validation](../packages/contracts/input.ts) checks the submitted wording and required fields. [Time calculations](../packages/domain/time.ts) resolve the calendar date, local time, offset and IANA zone to an instant. A nonexistent time needs correction. A repeated time requires choosing its offset.
 
-- Expected ready time is landing plus the traveler’s total allowance to that booking.
+- Expected ready time is the arrival, by flight or train, plus the traveler’s total allowance to that booking.
 - For fixed requirements, margin is the required instant minus expected readiness. Negative means late.
 - A relative change rule subtracts elapsed minutes from the fixed pickup. _More than_ and _before_ exclude equality. _At least_ and _by_ include the exact instant.
 - [Ranking](../packages/domain/decide.ts) uses the applicable, checked action deadline. A closed window, unknown condition, reported request and booking that still fits have different next steps.
@@ -57,4 +59,4 @@ The [state transitions](../packages/domain/work.ts) distinguish a trip revision 
 
 The [database schema](../infra/001.sql) supports an owner and one companion. An account can belong to five trips. A temporary check can include three bookings. After saving, the owner can add more, up to eight per trip. Each trip retains up to 80 recent changes. A one-use invitation expires after 30 minutes. Trips expire after 30 days. Receipts expire after 24 hours. A startup and periodic sweep clears expired records. Logical expiry can precede physical removal.
 
-This version binds to loopback. The database runs on the same computer and includes a local migration account and limited runtime role. Anyone with sufficient access to the host may be able to read its files. No cloud identity, hosted service, production backup, real booking integration or third-party retention guarantee is claimed.
+This version binds to loopback. The database runs on the same computer and includes a local migration account and limited runtime role. Anyone with sufficient access to the host may be able to read its files. No cloud identity, hosted service, production backup, real booking integration or third-party retention guarantee is claimed. The only AWS cloud call is the optional Verified Permissions preview, and only when `CUTOFF_AVP_STORE` is set.

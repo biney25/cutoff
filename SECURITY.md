@@ -18,4 +18,4 @@ Open a GitHub issue that describes the affected area in general terms, without e
 
 ## Out of scope
 
-There is no hosted service, cloud identity, production backup or real booking integration. Anyone with enough access to the host computer may be able to read the local database files.
+There is no hosted service, cloud identity, production backup or real booking integration. The app calls AWS only when `CUTOFF_AVP_STORE` is set, and only for the read-only access check. Anyone with enough access to the host computer may be able to read the local database files.

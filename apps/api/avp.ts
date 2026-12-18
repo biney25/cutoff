@@ -96,7 +96,7 @@ const storeId = () => {
 }
 export const avpConfigured = () => storeId() !== null
 
-let client: Promise<import('@aws-sdk/client-verifiedpermissions').VerifiedPermissionsClient> | undefined
+let client: import('@aws-sdk/client-verifiedpermissions').VerifiedPermissionsClient | undefined
 // Optional and read-only. Returns null when no policy store is configured. A slow or
 // failed AWS call never blocks or changes a local decision.
 export async function avpDecision(call: TripRequest, timeoutMs = 3000): Promise<AwsCheck | null> {
@@ -104,14 +104,19 @@ export async function avpDecision(call: TripRequest, timeoutMs = 3000): Promise<
   if (!store) return null
   try {
     const sdk = await import('@aws-sdk/client-verifiedpermissions')
-    client ??= Promise.resolve(new sdk.VerifiedPermissionsClient({ maxAttempts: 1 }))
-    const result = await (
-      await client
-    ).send(new sdk.IsAuthorizedCommand(avpInput(store, call)), {
+    client ??= new sdk.VerifiedPermissionsClient({ maxAttempts: 1 })
+    const result = await client.send(new sdk.IsAuthorizedCommand(avpInput(store, call)), {
       abortSignal: AbortSignal.timeout(timeoutMs),
     })
-    if (result.errors?.length) return { decision: 'unavailable', engine: ENGINE }
-    return { decision: result.decision === 'ALLOW' ? 'allow' : 'deny', engine: ENGINE }
+    const decision =
+      result.errors?.length || !result.decision
+        ? 'unavailable'
+        : result.decision === 'ALLOW'
+          ? 'allow'
+          : result.decision === 'DENY'
+            ? 'deny'
+            : 'unavailable'
+    return { decision, engine: ENGINE }
   } catch {
     return { decision: 'unavailable', engine: ENGINE }
   }

@@ -61,7 +61,7 @@ AWS_REGION=ap-south-1 npm run avp:setup
 CUTOFF_AVP_STORE=<printed store ID> AWS_REGION=ap-south-1 npm start
 ```
 
-The setup moves the rules into a `Cutoff` namespace, which Verified Permissions requires, and loads them into a policy store with strict validation. _View access check_ then shows the AWS decision next to the local one and whether they match. Local Cedar still makes every real decision, so a slow or unreachable AWS call changes nothing. The preview sends account and trip IDs and the trip's access state, never names, booking terms or messages. Use `npm run avp:setup -- --dry-run` to inspect the bundle without calling AWS. There is no AWS-hosted deployment of the app itself.
+The setup moves the rules into a `Cutoff` namespace, which Verified Permissions requires, and loads them into a policy store with strict validation. On practice trips, _View access check_ then shows the AWS decision next to the local one and whether they match. Local Cedar still makes every real decision, so a slow or unreachable AWS call changes nothing. The preview sends account and trip IDs and the trip's access state, never names, booking terms or messages. Use `npm run avp:setup -- --dry-run` to inspect the bundle without calling AWS. There is no AWS-hosted deployment of the app itself.
 
 ## Optional Meta assistance
 

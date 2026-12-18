@@ -21,7 +21,16 @@ struct Property {
 }
 
 const TRIP_ACTIONS: &[&str] = &[
-    "view", "edit", "step", "invite", "depart", "join", "assign", "take", "acknowledge", "report",
+    "view",
+    "edit",
+    "step",
+    "invite",
+    "depart",
+    "join",
+    "assign",
+    "take",
+    "acknowledge",
+    "report",
     "follow",
 ];
 const MEMBER: &str =
@@ -107,16 +116,27 @@ async fn main() -> ExitCode {
     let mut failures = 0;
     let mut checks = 0;
 
-    println!("Cedar Analysis · {} request shapes · Cedar 4.16.0 · symcc 0.10.0 · cvc5\n", envs.len());
+    println!(
+        "Cedar Analysis · {} request shapes · Cedar 4.16.0 · symcc 0.10.0 · cvc5\n",
+        envs.len()
+    );
 
     for property in properties() {
         let prop = PolicySet::from_str(property.cedar).expect("property parses");
         let mut proven = true;
-        for env in envs.iter().filter(|e| property.actions.contains(&action_of(e).as_str())) {
+        for env in envs
+            .iter()
+            .filter(|e| property.actions.contains(&action_of(e).as_str()))
+        {
             checks += 1;
-            let app_c = CompiledPolicySet::compile(&app, env, &compiled_schema).expect("compile app");
-            let prop_c = CompiledPolicySet::compile(&prop, env, &compiled_schema).expect("compile property");
-            match symcc.check_implies_with_counterexample_opt(&app_c, &prop_c).await {
+            let app_c =
+                CompiledPolicySet::compile(&app, env, &compiled_schema).expect("compile app");
+            let prop_c =
+                CompiledPolicySet::compile(&prop, env, &compiled_schema).expect("compile property");
+            match symcc
+                .check_implies_with_counterexample_opt(&app_c, &prop_c)
+                .await
+            {
                 Ok(None) => {}
                 Ok(Some(cex)) => {
                     proven = false;
@@ -131,7 +151,11 @@ async fn main() -> ExitCode {
         if !proven {
             failures += 1;
         }
-        println!("{} {}", if proven { "PROVED " } else { "FAILED " }, property.claim);
+        println!(
+            "{} {}",
+            if proven { "PROVED " } else { "FAILED " },
+            property.claim
+        );
     }
 
     // Robustness: no policy can raise an evaluation error for any well-typed request.
@@ -139,8 +163,13 @@ async fn main() -> ExitCode {
     for env in &envs {
         for policy in app.policies() {
             checks += 1;
-            let compiled = CompiledPolicy::compile(policy, env, &compiled_schema).expect("compile policy");
-            if !symcc.check_never_errors_opt(&compiled).await.unwrap_or(false) {
+            let compiled =
+                CompiledPolicy::compile(policy, env, &compiled_schema).expect("compile policy");
+            if !symcc
+                .check_never_errors_opt(&compiled)
+                .await
+                .unwrap_or(false)
+            {
                 error_free = false;
                 println!("  policy {} can error for {}", policy.id(), action_of(env));
             }
@@ -149,11 +178,17 @@ async fn main() -> ExitCode {
     if !error_free {
         failures += 1;
     }
-    println!("{} No policy can fail with an evaluation error", if error_free { "PROVED " } else { "FAILED " });
+    println!(
+        "{} No policy can fail with an evaluation error",
+        if error_free { "PROVED " } else { "FAILED " }
+    );
 
     // Non-vacuity: the rules are not simply "deny everything". Each trip action is reachable.
     let mut reachable = true;
-    for env in envs.iter().filter(|e| TRIP_ACTIONS.contains(&action_of(e).as_str())) {
+    for env in envs
+        .iter()
+        .filter(|e| TRIP_ACTIONS.contains(&action_of(e).as_str()))
+    {
         checks += 1;
         let app_c = CompiledPolicySet::compile(&app, env, &compiled_schema).expect("compile app");
         if symcc.check_always_denies_opt(&app_c).await.unwrap_or(true) {
@@ -164,7 +199,10 @@ async fn main() -> ExitCode {
     if !reachable {
         failures += 1;
     }
-    println!("{} Every trip action is still possible for the right person", if reachable { "PROVED " } else { "FAILED " });
+    println!(
+        "{} Every trip action is still possible for the right person",
+        if reachable { "PROVED " } else { "FAILED " }
+    );
 
     // Mutation check: weaken the stale-acceptance guard and confirm the prover catches it.
     let weakened = policy_src.replace("resource.ackRevision == resource.revision &&", "");
@@ -172,13 +210,26 @@ async fn main() -> ExitCode {
         false
     } else {
         let mutant = PolicySet::from_str(&weakened).expect("mutant parses");
-        let report_prop = properties().into_iter().find(|p| p.actions == ["report"]).expect("report property");
+        let report_prop = properties()
+            .into_iter()
+            .find(|p| p.actions == ["report"])
+            .expect("report property");
         let prop = PolicySet::from_str(report_prop.cedar).expect("property parses");
-        let env = envs.iter().find(|e| action_of(e) == "report").expect("report env");
+        let env = envs
+            .iter()
+            .find(|e| action_of(e) == "report")
+            .expect("report env");
         checks += 1;
-        let mutant_c = CompiledPolicySet::compile(&mutant, env, &compiled_schema).expect("compile mutant");
-        let prop_c = CompiledPolicySet::compile(&prop, env, &compiled_schema).expect("compile property");
-        matches!(symcc.check_implies_with_counterexample_opt(&mutant_c, &prop_c).await, Ok(Some(_)))
+        let mutant_c =
+            CompiledPolicySet::compile(&mutant, env, &compiled_schema).expect("compile mutant");
+        let prop_c =
+            CompiledPolicySet::compile(&prop, env, &compiled_schema).expect("compile property");
+        matches!(
+            symcc
+                .check_implies_with_counterexample_opt(&mutant_c, &prop_c)
+                .await,
+            Ok(Some(_))
+        )
     };
     if !caught {
         failures += 1;
@@ -189,5 +240,9 @@ async fn main() -> ExitCode {
     );
 
     println!("\n{checks} checks · {failures} failed");
-    if failures == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+    if failures == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
 }

@@ -10,6 +10,7 @@ import {
   CreatePolicyCommand,
   CreatePolicyStoreCommand,
   DeletePolicyCommand,
+  GetPolicyStoreCommand,
   ListPoliciesCommand,
   PutSchemaCommand,
   VerifiedPermissionsClient,
@@ -17,6 +18,8 @@ import {
 import { avpBundle, NAMESPACE } from '../apps/api/avp'
 
 const bundle = avpBundle()
+// Marks stores this script created, so it never clears the policies of an unrelated store.
+const DESCRIPTION = 'Cutoff access rules (read-only preview)'
 if (process.argv.includes('--dry-run')) {
   console.log(JSON.stringify(bundle.schema, null, 2))
   for (const p of bundle.policies) console.log('\n' + p)
@@ -33,13 +36,18 @@ if (!store) {
   const created = await client.send(
     new CreatePolicyStoreCommand({
       validationSettings: { mode: 'STRICT' },
-      description: 'Cutoff access rules (read-only preview)',
+      description: DESCRIPTION,
     }),
   )
   store = created.policyStoreId!
   console.log('Created policy store', store)
 } else {
-  // A dedicated store: replace its static policies with the current ones.
+  // Only replace policies in a store this script created.
+  const existing = await client.send(new GetPolicyStoreCommand({ policyStoreId: store }))
+  if (existing.description !== DESCRIPTION) {
+    console.error(`Policy store ${store} was not created by this script. Its policies were left unchanged.`)
+    process.exit(1)
+  }
   let nextToken: string | undefined
   const old: string[] = []
   do {
@@ -53,6 +61,7 @@ if (!store) {
 await client.send(
   new PutSchemaCommand({ policyStoreId: store, definition: { cedarJson: JSON.stringify(bundle.schema) } }),
 )
+// If a call fails part-way, run the script again with CUTOFF_AVP_STORE to finish the load.
 for (const statement of bundle.policies)
   await client.send(
     new CreatePolicyCommand({

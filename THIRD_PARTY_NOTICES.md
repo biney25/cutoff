@@ -1,6 +1,6 @@
 # Credits and AI disclosure
 
-Cutoff was built for [AWS Winter Hacks](https://www.wemakedevs.org/aws/winter). This repository contains a local demonstration. It doesn't require a cloud account.
+Cutoff was built for [AWS Winter Hacks](https://www.wemakedevs.org/aws/winter). This repository contains a local demonstration. It doesn't require a cloud account. The optional Verified Permissions preview uses the operator's own AWS account.
 
 ## What the team built
 
