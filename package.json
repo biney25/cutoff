@@ -15,6 +15,7 @@
     "lint": "eslint apps packages tests scripts",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
+    "test:capacity": "tsx scripts/local-capacity.ts",
     "check": "npm run lint && npm run build && npm test && npm run test:e2e"
   },
   "dependencies": {

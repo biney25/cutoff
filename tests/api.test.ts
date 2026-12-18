@@ -218,3 +218,70 @@ test('expires links and private reads independently of the simulated clock, poll
   await o.get(path(t), 404)
   assert.equal((await o.get('/trips')).items.length, 0)
 })
+
+test('joining and deleting the same trip cannot revive an invitation or leave a partial membership', async () => {
+  const owner = user(),
+    guest = user()
+  await owner.register()
+  await guest.register()
+  const initial = await owner.practice()
+  const base = path(initial.trip)
+  const link = await owner.write(base + '/invite', { consent: true }, initial.trip.rev)
+  const payload = { trip: link.trip.id, secret: link.invite, consent: true }
+  const [joined, deleted] = await Promise.all([
+    guest.request('/join', 'POST', payload),
+    owner.request(base, 'DELETE', { confirm: link.trip.title }, link.trip.rev),
+  ])
+  if (joined.status === 200) {
+    assert.equal(deleted.status, 409)
+    const after = (await owner.get(base)).trip
+    assert.equal(after.shared, true)
+    assert.equal((await guest.get(base)).role, 'companion')
+    await owner.write(base, { confirm: after.title }, after.rev, 200, 'DELETE')
+  } else {
+    assert.equal(deleted.status, 200)
+    assert.equal(joined.status, 410)
+  }
+  await guest.write('/join', payload, undefined, 410)
+  for (const person of [owner, guest]) {
+    await person.get(base, 404)
+    assert.deepEqual((await person.get('/trips')).items, [])
+  }
+})
+
+test('unsupported, oversized and stale-version inputs fail without updating the trip', async () => {
+  const actor = user()
+  await actor.register()
+  const { trip } = await actor.practice()
+  const base = path(trip)
+  const at = () => ({ arrival: delhi('19:00') })
+  const post = (headers: Record<string, string>) =>
+    actor.request(base + '/arrival', 'POST', at(), trip.rev, randomUUID(), headers)
+  assert.equal((await post({ 'content-type': 'text/plain' })).status, 400)
+  assert.equal((await post({ origin: 'https://example.invalid' })).status, 403)
+  assert.equal((await post({ 'x-cutoff-version': 'old' })).status, 409)
+  await actor.write(base + '/arrival', { unwanted: 'x'.repeat(9000) }, trip.rev, 413)
+  await actor.write(base + '/arrival', { arrival: { time: '25:61' } }, trip.rev, 422)
+  await actor.write(
+    '/assist/draft',
+    { task: 'setup', turn: randomUUID(), note: 'I land at 19:00', excerpts: [] },
+    undefined,
+    503,
+  )
+  assert.equal((await actor.get(base)).trip.rev, trip.rev)
+})
+
+test('invitation throttling leaves the existing trip intact', async () => {
+  const owner = user()
+  await owner.register()
+  let { trip } = await owner.practice()
+  const base = path(trip)
+  // Keep this test inside a single request window even on a minute boundary.
+  const span = 10 * MINUTE
+  service.advance(span - (service.clock() % span) + 1000)
+  for (let n = 0; n < 15; n++) trip = (await owner.write(base + '/invite', { consent: true }, trip.rev)).trip
+  await owner.write(base + '/invite', { consent: true }, trip.rev, 429)
+  assert.equal((await owner.get(base)).trip.rev, trip.rev)
+  service.advance(span)
+  await owner.write(base + '/invite', { consent: true }, trip.rev)
+})

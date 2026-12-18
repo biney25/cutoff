@@ -38,7 +38,9 @@ if (dev) {
   app.get(/.*/, (req, res) => {
     if (!req.accepts('html') || req.path.startsWith('/assets/') || req.path.includes('.'))
       return res.status(404).end()
-    res.set('Cache-Control', 'no-cache').sendFile(file)
+    // Resolve the fixed entry inside the public directory, even when its
+    // parent is a hidden checkout. Keep Express's dotfile rules for requests.
+    res.set('Cache-Control', 'no-cache').sendFile('index.html', { root: resolve('dist') })
   })
 }
 const cleanup = () => db && sweep(db.pool).catch(() => console.error('Retention sweep deferred'))
