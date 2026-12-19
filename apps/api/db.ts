@@ -1,6 +1,8 @@
 import pg, { type PoolClient } from 'pg'
 import { readFileSync, mkdirSync, existsSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
+import { createServer } from 'node:net'
+import { once } from 'node:events'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { execFile } from 'node:child_process'
@@ -32,9 +34,29 @@ const config = {
   idle_in_transaction_session_timeout: 5000,
   application_name: 'cutoff',
 }
+// PostgreSQL binds only to loopback. Let the OS choose a free port because
+// Windows can reserve whole port ranges even with no active listener.
+async function databasePort(requested: number) {
+  if (!Number.isInteger(requested) || requested < 0 || requested > 65535) {
+    throw Error('CUTOFF_DB_PORT must be an integer from 0 to 65535.')
+  }
+  if (requested) return requested
+  const socket = createServer()
+  socket.listen(0, '127.0.0.1')
+  await once(socket, 'listening')
+  try {
+    const address = socket.address()
+    if (!address || typeof address === 'string') throw Error('No local database port available')
+    return address.port
+  } finally {
+    const closed = once(socket, 'close')
+    socket.close()
+    await closed
+  }
+}
 export async function database(
   dir = process.env.CUTOFF_DATA_DIR ?? defaultDir,
-  port = Number(process.env.CUTOFF_DB_PORT ?? 54863),
+  requestedPort = Number(process.env.CUTOFF_DB_PORT ?? 0),
 ): Promise<Database> {
   if (process.env.CUTOFF_DATABASE_URL) {
     // This path expects a pre-migrated, dedicated database and a limited role.
@@ -66,6 +88,7 @@ export async function database(
       })
     }
   }
+  const port = await databasePort(requestedPort)
   const server = new LocalCluster({
     databaseDir,
     user: 'cutoff_migrate',

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 const dir = mkdtempSync(join(tmpdir(), 'cutoff-probe-'))
 for (let i = 0; i < 2; i++) {
-  const db = await database(dir, 54859)
+  const db = await database(dir, 0)
   try {
     console.log(
       (

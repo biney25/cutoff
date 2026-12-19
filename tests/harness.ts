@@ -9,7 +9,7 @@ import { VERSION } from '../packages/domain/types'
 import type { Snapshot, TripEvent, Trip } from '../packages/domain/types'
 import assert from 'node:assert/strict'
 
-export async function harness(dbPort = 54864) {
+export async function harness(dbPort = 0) {
   if (process.env.CUTOFF_DATABASE_URL) throw Error('Run isolated tests without CUTOFF_DATABASE_URL')
   const path = mkdtempSync(join(tmpdir(), 'cutoff-test-'))
   const db = await database(path, dbPort)
