@@ -30,7 +30,7 @@ jobs:
       - run: npm run build
       # Domain and input rules, then PostgreSQL + Cedar against a fresh embedded database.
       - run: npm test
-      # The static guest build that AWS Amplify Hosting serves. See docs/HOSTING.md.
+      # The static guest build that AWS Amplify serves. See docs/AWS-SETUP.md.
       - name: Hosted demo build
         run: npm run build:hosted && test -f dist/sample/index.html && test -f dist/amplify.jsonc
 

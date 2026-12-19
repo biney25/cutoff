@@ -1,6 +1,7 @@
 # Security headers for the AWS Amplify hosted demo. They match the local server's Helmet
 # settings in apps/api/http.ts, with HSTS added for HTTPS and the microphone turned off
-# because the hosted demo has no transcription service.
+# because the hosted demo has no transcription service. The older Amplify Hosting applies
+# this file. The newer AWS Amplify does not support custom headers for static sites.
 customHeaders:
   - pattern: '**/*'
     headers:

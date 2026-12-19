@@ -1,6 +1,6 @@
 # AWS setup
 
-Cutoff works without AWS. These three optional pieces each use an AWS account. Everything here fits the AWS free plan: Amplify Hosting, Amazon Bedrock and Amazon Verified Permissions are all on its list of supported services. The free plan does not allow cross-Region inference, so Cutoff calls Amazon Nova 2 Lite directly in Asia Pacific (Mumbai), `ap-south-1`.
+Cutoff works without AWS. These three optional pieces each use an AWS account. Everything here fits the AWS free plan: AWS Amplify, Amazon Bedrock and Amazon Verified Permissions are all on its list of supported services. The free plan does not allow cross-Region inference, so Cutoff calls Amazon Nova 2 Lite directly in Asia Pacific (Mumbai), `ap-south-1`.
 
 Never paste access keys into chat, an issue, the README or a committed file.
 
@@ -60,6 +60,8 @@ With `CUTOFF_TEXT_PROVIDER=bedrock`, text assistance (reading an update, suggest
    ```
 
 4. Start Cutoff with `CUTOFF_TEXT_PROVIDER=bedrock npm start`. The startup line and the buttons then say _Amazon Bedrock_.
+
+`CUTOFF_BEDROCK_MODEL` can set a different Bedrock model ID. If you change it, change the `Resource` in the policy above to that model, or Bedrock refuses every request.
 
 ## 3. Amazon Verified Permissions for the access check
 

@@ -26,7 +26,7 @@ In a saved trip, a companion accepts responsibility for 17:00. A correction move
 
 ## Where AWS fits
 
-Judges can try the guest experience on **AWS Amplify Hosting** without installing anything: the Delhi example and the temporary check run fully in the browser from a public link.
+Judges can try the guest experience on **AWS Amplify** without installing anything: the Delhi example and the temporary check run fully in the browser from a public link.
 
 Text assistance can run on **Amazon Bedrock**. Amazon Nova 2 Lite in the Mumbai Region reads the delay update and the booking terms. It must answer in a fixed JSON shape, and Cutoff then checks every suggestion against the traveler's own words, exactly as it does for Meta. A suggested landing time that does not appear in the update is discarded. Each button names the provider that receives the text.
 
@@ -34,7 +34,7 @@ The Node service runs **AWS open-source Cedar 4.16.0** locally. It evaluates per
 
 ![Current-version report refusal and the separate read-only Cedar check](screens/refusal.webp)
 
-Tests only show the cases someone thought of. So we also proved the rules with **Cedar Analysis**, AWS's open-source symbolic compiler for Cedar. For every request the schema allows and every possible trip state, the cvc5 solver confirms that nothing is allowed on an expired trip, that only members can see a trip, and that a report needs the holder's acceptance of the current deadline. An old acceptance can never authorize a report on a changed deadline. When we deliberately removed the revision check, the prover produced a counterexample. CI repeats the proofs on every push, and the log is public in the repository's Actions tab.
+Tests only show the cases someone thought of. So we also proved the rules with **Cedar Analysis**, AWS's open-source symbolic compiler for Cedar. For every request the schema allows and every possible trip state, the cvc5 solver confirms that nothing is allowed on an expired trip, that only members can see a trip, and that a report needs the holder's acceptance of the current deadline. An old acceptance can never authorize a report on a changed deadline. When we deliberately removed the revision check, the prover produced a counterexample. CI repeats the proofs on every push to `main` and every pull request, and the log is public in the repository's Actions tab.
 
 The same rules can also run in **Amazon Verified Permissions**. One setup command moves them into the namespace the managed service requires and loads them with strict validation. The read-only access check then shows the AWS decision next to the local one. Across 4,000 generated trip states, the converted rules made the same decision as the originals under both Cedar 4.16 and Cedar 4.7, the version Verified Permissions runs.
 
@@ -43,6 +43,8 @@ The same rules can also run in **Amazon Verified Permissions**. One setup comman
 We shortened the Meta response format so models could point to numbered clauses. Spark went from eight completed responses to 23 across the same 24 synthetic cases. One still timed out. Voice tests missed several time or negation cues. The transcript remains editable, and the traveler checks each term before Cutoff uses it. A comparison test also caught an easy mistake to make when reading a booking. Only the two change clauses belong in a deadline comparison.
 
 We also fixed a parsing bug found in review. An update like “landing at 7:30 pm instead of 5:15” used to suggest 05:15, the superseded time. Cutoff now ignores the time after “instead of” or “rather than” and proposes 19:30. The traveler still confirms the arrival before it is used. The parser now also reads train updates such as “late by 5 hours, reaching Delhi at 22:00” and labels a station pickup as such, without mistaking a hotel's “guests arriving after 22:00” for the traveler's arrival.
+
+Finally, five people who had not seen Cutoff tried it on a phone. Given the same fictional confirmation, only 1 of 5 named the 17:00 change deadline when reading it alone. With Cutoff, all 5 did. Cutoff took longer, a median of 74 seconds against 42, because it asks the traveler to confirm each time. Two questions came up that it does not answer yet: whether a waiting allowance covers a delay, and whom to contact. See the [results and their limits](USER-TEST.md).
 
 ## AI tools we used
 
@@ -62,6 +64,6 @@ Watch bookings before the trip and warn the traveler the moment a delay puts a d
 
 ## Limits
 
-This is a local event build with fictional data. It cannot track a plane or train, contact a driver, grant a refund or verify a new reservation. No one has measured time saved by real travelers.
+This is a local event build with fictional data. It cannot track a plane or train, contact a driver, grant a refund or verify a new reservation. The five-person check is small, used fictional terms and did not measure time saved on a real trip.
 
 [Reproduce the case](REVIEW.md) · [Measurements](TESTING.md) · [Implementation](ARCHITECTURE.md) · [AI assistance, assets and licenses](../THIRD_PARTY_NOTICES.md)
