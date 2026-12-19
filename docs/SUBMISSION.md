@@ -44,6 +44,8 @@ We shortened the Meta response format so models could point to numbered clauses.
 
 We also fixed a parsing bug found in review. An update like “landing at 7:30 pm instead of 5:15” used to suggest 05:15, the superseded time. Cutoff now ignores the time after “instead of” or “rather than” and proposes 19:30. The traveler still confirms the arrival before it is used. The parser now also reads train updates such as “late by 5 hours, reaching Delhi at 22:00” and labels a station pickup as such, without mistaking a hotel's “guests arriving after 22:00” for the traveler's arrival.
 
+Finally, five people who had not seen Cutoff tried it on a phone. Given the same fictional confirmation, only 1 of 5 named the 17:00 change deadline when reading it alone. With Cutoff, all 5 did. Cutoff took longer, a median of 74 seconds against 42, because it asks the traveler to confirm each time. Two questions came up that it does not answer yet: whether a waiting allowance covers a delay, and whom to contact. See the [results and their limits](USER-TEST.md).
+
 ## AI tools we used
 
 - **OpenAI Codex** for implementation, design integration, debugging, testing, documentation, demo scripting and editing.
@@ -62,6 +64,6 @@ Watch bookings before the trip and warn the traveler the moment a delay puts a d
 
 ## Limits
 
-This is a local event build with fictional data. It cannot track a plane or train, contact a driver, grant a refund or verify a new reservation. No one has measured time saved by real travelers.
+This is a local event build with fictional data. It cannot track a plane or train, contact a driver, grant a refund or verify a new reservation. The five-person check is small, used fictional terms and did not measure time saved on a real trip.
 
 [Reproduce the case](REVIEW.md) · [Measurements](TESTING.md) · [Implementation](ARCHITECTURE.md) · [AI assistance, assets and licenses](../THIRD_PARTY_NOTICES.md)
