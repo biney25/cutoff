@@ -1,10 +1,10 @@
+import { HOSTED } from './hosted'
 import { JourneyScene } from './travel-art'
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Mic, PenLine, Sparkles, ArrowRight, ShieldCheck, FileText, X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { blank, useApp, type Piece } from './context'
-import { assistLabels, modelLabel } from './assist-info'
+import { useAssist, modelLabel } from './assist-info'
 import {
   Back,
   Button,
@@ -19,7 +19,7 @@ import {
   useDirty,
 } from './ui'
 import { Speak } from './voice'
-import { capabilities, message, muse } from './api'
+import { message, muse } from './api'
 import {
   clean,
   estimate,
@@ -73,14 +73,8 @@ export function Intake() {
   const request = useRef<AbortController | null>(null)
   const loc = useLocation()
   const go = useNavigate()
-  const service = useQuery({
-    queryKey: ['assist'],
-    queryFn: ({ signal }) => capabilities(signal),
-    retry: false,
-    enabled: !museOff,
-  })
-  const enabled = service.data?.text && !museOff
-  const ai = assistLabels(service.data)
+  const service = useAssist()
+  const { canText: enabled, labels: ai } = service
   const dirty = useDirty(!!(text || snippets.some(Boolean)), () => setGuest(blank()))
   const parts =
     speech || more
@@ -191,16 +185,18 @@ export function Intake() {
             placeholder="My flight lands in Delhi at 19:00 on 19 Dec 2026.&#10;Fixed pickup by 18:00. Request changes before 17:00."
           />
           <div className="composer-actions">
-            <Button
-              variant="text"
-              onClick={() => {
-                cancel()
-                speak(true)
-              }}
-            >
-              <Mic size={17} />
-              Speak instead
-            </Button>
+            {!HOSTED && (
+              <Button
+                variant="text"
+                onClick={() => {
+                  cancel()
+                  speak(true)
+                }}
+              >
+                <Mic size={17} />
+                Speak instead
+              </Button>
+            )}
             <Button
               variant="text"
               onClick={() => {
@@ -302,11 +298,13 @@ export function Intake() {
                 Enter details <ArrowRight size={17} />
               </Button>
               <p className="hint">
-                {museOff
-                  ? 'Assistance is off on this device.'
-                  : service.isLoading
-                    ? 'Checking whether assistance is available…'
-                    : 'Assistance is unavailable. Manual entry works without it.'}
+                {HOSTED
+                  ? 'Find times on this device or enter them yourself. Voice and AI assistance require the local version.'
+                  : museOff
+                    ? 'Assistance is off on this device.'
+                    : service.isLoading
+                      ? 'Checking whether assistance is available…'
+                      : 'Assistance is unavailable. Manual entry works without it.'}
               </p>
             </>
           )}
@@ -322,15 +320,17 @@ export function Intake() {
               Find times on this device <ArrowRight size={16} />
             </Button>
           )}
-          <Choice
-            checked={!museOff}
-            onChange={(v) => {
-              cancel()
-              setMuseOff(!v)
-            }}
-          >
-            Offer AI assistance on this device
-          </Choice>
+          {!HOSTED && (
+            <Choice
+              checked={!museOff}
+              onChange={(v) => {
+                cancel()
+                setMuseOff(!v)
+              }}
+            >
+              Offer AI assistance on this device
+            </Choice>
+          )}
         </div>
         <div className="spread">
           <p className="fine">
@@ -361,7 +361,7 @@ export function Intake() {
           <p>Your unsaved terms and estimates will be lost.</p>
         </Confirm>
       )}
-      {speaking && (
+      {!HOSTED && speaking && (
         <Speak
           close={() => {
             speak(false)

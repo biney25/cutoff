@@ -74,7 +74,7 @@ When a managed policy store is configured, _View access check_ on a practice tri
 
 ### Hosted demo on AWS Amplify
 
-`npm run build:hosted` builds the same app as a static site. The Delhi example and the temporary check run fully in the browser. Accounts, private trips and AI assistance need the server, so on the hosted demo they point to these local setup steps instead. Each app route gets its own copy of the page, so direct links work without a rewrite rule. [amplify.jsonc](amplify.jsonc) and [amplify.yml](amplify.yml) hold the build settings for the newer and older Amplify consoles, and [customHttp.yml](customHttp.yml) the security headers that the older Amplify Hosting applies. CI builds the hosted version on every push to `main` and every pull request.
+`npm run build:hosted` writes a static guest build to `dist/`. Run `npm run test:hosted` to exercise its public routes without a backend. `npm run build` restores the complete local app before `npm start`. See [the hosting guide](docs/AWS-SETUP.md) for deployment settings.
 
 ## Optional AI assistance
 
@@ -95,6 +95,7 @@ The service has no live flight or train feed, provider integration, notification
 | `npm test`              | Domain, input, PostgreSQL, real Cedar, Verified Permissions and Bedrock checks |
 | `npm run test:e2e`      | Browser journeys against a separate local database and the current build       |
 | `npm run check`         | Lint, type check, build, tests and browser journeys                            |
+| `npm run test:hosted`   | Guest checks against the static build, without the API server                  |
 | `npm run test:capacity` | Optional loopback benchmark with isolated synthetic sessions                   |
 | `npm run prove`         | Cedar Analysis proofs of the access rules (needs Rust and cvc5)                |
 | `npm run avp:setup`     | Preview the Verified Permissions bundle locally without AWS calls              |

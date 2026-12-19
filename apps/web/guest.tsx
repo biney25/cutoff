@@ -1,3 +1,4 @@
+import { HOSTED } from './hosted'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -118,20 +119,24 @@ export function Example() {
           <div>
             <h3>Try another delay</h3>
             <p>
-              Check fictional plans, or save a fresh practice trip starting at the original 17:15 arrival.
+              {HOSTED
+                ? 'Try a fictional arrival and booking terms. Your check stays in this tab.'
+                : 'Check fictional plans, or save a fresh practice trip starting at the original 17:15 arrival.'}
             </p>
           </div>
           <div className="actions">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setReturn('/trips')
-                go(username ? '/trips' : '/sign-in', { state: { practice: true } })
-              }}
-            >
-              <Bookmark size={16} />
-              Save a practice trip
-            </Button>
+            {!HOSTED && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setReturn('/trips')
+                  go(username ? '/trips' : '/sign-in', { state: { practice: true } })
+                }}
+              >
+                <Bookmark size={16} />
+                Save a practice trip
+              </Button>
+            )}
             <Button
               onClick={() => {
                 setGuest(blank())
@@ -153,6 +158,7 @@ function useGuestClock() {
   const [off, offline] = useState(!navigator.onLine)
   const id = useRef(0)
   async function refresh() {
+    if (HOSTED) return
     const index = ++id.current
     try {
       const { now } = await get<{ now: number }>('/time')
@@ -165,6 +171,7 @@ function useGuestClock() {
     }
   }
   useEffect(() => {
+    if (HOSTED) return
     void refresh()
     function focus() {
       if (!document.hidden) void refresh()
@@ -431,10 +438,12 @@ export function Check() {
             <Title
               kicker={plan.place}
               action={
-                <Button variant="text" onClick={clock.refresh}>
-                  <RotateCcw size={16} />
-                  Refresh time
-                </Button>
+                !HOSTED && (
+                  <Button variant="text" onClick={clock.refresh}>
+                    <RotateCcw size={16} />
+                    Refresh time
+                  </Button>
+                )
               }
             >
               {screen === 'compare'
@@ -498,7 +507,7 @@ export function Check() {
               </Button>
             )}
           </BookingList>
-        ) : screen === 'save' ? (
+        ) : screen === 'save' && !HOSTED ? (
           <SaveCheck back={() => goto('decisions')} />
         ) : screen === 'message' ? (
           <MessageEditor />
@@ -519,7 +528,7 @@ export function Check() {
               Decisions
             </Button>
           )}
-          {screen === 'bookings' && plan.arrival && (
+          {!HOSTED && screen === 'bookings' && plan.arrival && (
             <Button variant="text" onClick={() => goto('save')}>
               <MailCheck size={17} />
               Save trip

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import {
   createBrowserRouter,
   RouterProvider,
+  Outlet,
   Route,
   Routes,
   useLocation,
@@ -14,6 +15,7 @@ import { X } from 'lucide-react'
 import { Context, blank, localReturn, useApp } from './context'
 import { session, ApiError } from './api'
 import { Home } from './home'
+import { HOSTED, HOSTED_MESSAGE } from './hosted'
 import { SiteHeader, SiteFooter } from './shell'
 import { InfoPage } from './info'
 import { Button, Loading, Unavailable, ZoneList } from './ui'
@@ -28,7 +30,7 @@ const Account = lazy(() => import('./auth').then((m) => ({ default: m.Account })
 const Auth = lazy(() => import('./auth').then((m) => ({ default: m.Auth })))
 
 // An invitation secret must never survive a redirect, a refresh or a new tab.
-let incoming = location.pathname === '/join' ? location.hash.slice(1) : ''
+let incoming = !HOSTED && location.pathname === '/join' ? location.hash.slice(1) : ''
 if (location.hash && location.pathname === '/join') history.replaceState(null, '', '/join')
 if (['/check', '/trips/new'].includes(location.pathname)) {
   const reloaded =
@@ -98,7 +100,7 @@ function App() {
   const sessionInfo = useQuery({
     queryKey: ['session'],
     queryFn: session,
-    enabled: path !== '/sample',
+    enabled: !HOSTED && path !== '/sample',
     retry: false,
     staleTime: 20000,
   })
@@ -238,42 +240,48 @@ function App() {
             <Route path="/check" element={<Check />} />
             <Route path="/help" element={<InfoPage />} />
             <Route path="/privacy" element={<InfoPage policy />} />
-            {['/sign-in', '/create-account', '/recover'].map((p) => (
-              <Route key={p} path={p} element={<Auth key={p} />} />
-            ))}
             <Route
-              path="/account"
               element={
-                <Guard>
-                  <Account />
-                </Guard>
+                HOSTED ? <Unavailable error={new ApiError(HOSTED_MESSAGE, 0, 'hosted')} /> : <Outlet />
               }
-            />
-            <Route
-              path="/trips"
-              element={
-                <Guard>
-                  <TripList />
-                </Guard>
-              }
-            />
-            <Route
-              path="/trips/new"
-              element={
-                <Guard>
-                  <Check />
-                </Guard>
-              }
-            />
-            <Route
-              path="/trips/:tripId/*"
-              element={
-                <Guard>
-                  <PrivateTrip key={path.split('/')[2]} />
-                </Guard>
-              }
-            />
-            <Route path="/join" element={<Join />} />
+            >
+              {['/sign-in', '/create-account', '/recover'].map((p) => (
+                <Route key={p} path={p} element={<Auth key={p} />} />
+              ))}
+              <Route
+                path="/account"
+                element={
+                  <Guard>
+                    <Account />
+                  </Guard>
+                }
+              />
+              <Route
+                path="/trips"
+                element={
+                  <Guard>
+                    <TripList />
+                  </Guard>
+                }
+              />
+              <Route
+                path="/trips/new"
+                element={
+                  <Guard>
+                    <Check />
+                  </Guard>
+                }
+              />
+              <Route
+                path="/trips/:tripId/*"
+                element={
+                  <Guard>
+                    <PrivateTrip key={path.split('/')[2]} />
+                  </Guard>
+                }
+              />
+              <Route path="/join" element={<Join />} />
+            </Route>
             <Route path="*" element={<Unavailable />} />
           </Routes>
         </Suspense>

@@ -1,3 +1,4 @@
+import { HOSTED } from './hosted'
 import { TravelArt } from './travel-art'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
@@ -63,7 +64,6 @@ import {
 import { allowedOutcomes } from '../../packages/domain/work'
 import { dateTime, describe, local, remaining, shortDate, type Moment } from '../../packages/domain/time'
 import { command, get, message, muse } from './api'
-import { useApp } from './context'
 import { useAssist } from './assist-info'
 
 const groupName: Record<Group, string> = {
@@ -709,7 +709,9 @@ export function Evidence({ d, children }: { d: Decision; children?: ReactNode })
                     ? draftMessage(d, true)
                     : t
                       ? 'Only the current acknowledged holder can record an outcome. Use “Record what happened” in this decision.'
-                      : 'Save this check to record a call. Nothing has been reported yet.'}
+                      : HOSTED
+                        ? 'You can record a call in a saved trip in the local version.'
+                        : 'Save this check to record a call. Nothing has been reported yet.'}
               </Notice>
             )}
           </div>
@@ -888,7 +890,7 @@ export function Decisions({ detail = false, extra }: { detail?: boolean; extra?:
                       Add booking
                     </Button>
                   )}
-                  {!t && (
+                  {!t && !HOSTED && (
                     <Button variant="text" onClick={() => goto('save')}>
                       <UsersRound size={17} />
                       Save &amp; share
@@ -909,7 +911,6 @@ export function Decisions({ detail = false, extra }: { detail?: boolean; extra?:
 
 export function MessageEditor() {
   const { plan, current, now, t, mode, fresh, role, refresh, goto } = useSpace()
-  const { museOff } = useApp()
   const b = plan.bookings.find((b) => b.id === current)
   const d = b && decide(b, plan.arrival, now)
   const [text, setText] = useState(() => (d ? draftMessage(d) : ''))
@@ -925,7 +926,7 @@ export function MessageEditor() {
     origin.current.phase !== d.obligation?.phase ||
     !canCompose(d, !!t?.shared, role)
   const example = mode === 'sample'
-  const { labels: ai } = useAssist(!example)
+  const { labels: ai, canText } = useAssist(!example)
   const draftGuard = useDirty(text !== origin.current.template && !stale && !example, undefined, {
     title: 'Discard your draft?',
     description: 'Edits to this message aren’t saved.',
@@ -990,7 +991,7 @@ export function MessageEditor() {
                 />
               </Field>
               <div className="actions">
-                {(example || !museOff) && (
+                {(example || canText) && (
                   <Button
                     variant="text"
                     busy={waiting && 'Shortening…'}

@@ -1,3 +1,4 @@
+import { HOSTED } from './hosted'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpDown, Check, ChevronDown, Mic, Sparkles } from 'lucide-react'
 import { useSpace } from './workspace'
@@ -8,7 +9,6 @@ import { dateTime, resolve, shortDate, type Moment, type Wall } from '../../pack
 import { type Booking, type Decision, termsEqual } from '../../packages/domain/types'
 import { command, message, muse } from './api'
 import { estimate, privacyHint, safeText } from '../../packages/domain/evidence'
-import { useApp } from './context'
 import { useAssist } from './assist-info'
 import { transition } from '../../packages/domain/work'
 
@@ -31,10 +31,9 @@ function Result({ title, d, time }: { title: string; d: Decision; time: Moment }
 }
 export function Compare({ switchExample }: { switchExample?: (time: string, ride: boolean) => void }) {
   const { t, plan, mode, role, now, fresh, change, pending, goto, applyLocal } = useSpace()
-  const { museOff } = useApp()
   const saved = plan.arrival!
   const sample = mode === 'sample'
-  const { labels: ai } = useAssist(!sample)
+  const { labels: ai, canText, data } = useAssist(!sample)
   const practice = sample || mode === 'practice'
   const [start, setStart] = useState({ arrival: saved, rev: t?.rev })
   const [wall, set] = useState<Wall>(saved)
@@ -179,7 +178,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
             <TimeFields title="Proposed arrival" value={wall} change={update} />
             <details>
               <summary>
-                Type or speak an update <ChevronDown size={17} />
+                {HOSTED ? 'Type an update' : 'Type or speak an update'} <ChevronDown size={17} />
               </summary>
               <div className="stack tight">
                 <Field label="Your arrival update">
@@ -196,17 +195,19 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
                   />
                 </Field>
                 <div className="actions">
-                  <Button
-                    variant="text"
-                    onClick={() => {
-                      controller.current?.abort()
-                      speak(true)
-                    }}
-                  >
-                    <Mic size={17} />
-                    Speak instead
-                  </Button>
-                  {!museOff && (
+                  {!HOSTED && (
+                    <Button
+                      variant="text"
+                      onClick={() => {
+                        controller.current?.abort()
+                        speak(true)
+                      }}
+                    >
+                      <Mic size={17} />
+                      Speak instead
+                    </Button>
+                  )}
+                  {canText && (
                     <Button
                       variant="secondary"
                       disabled={!note.trim()}
@@ -318,8 +319,9 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
           )}
         </>
       )}
-      {speaking && (
+      {!HOSTED && speaking && (
         <Speak
+          unavailable={data?.voice === false}
           close={() => speak(false)}
           use={(words) => {
             type(words)
