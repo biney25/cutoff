@@ -4,41 +4,34 @@ Cutoff works without AWS. These three optional pieces each use an AWS account. E
 
 Never paste access keys into chat, an issue, the README or a committed file.
 
-## 1. Hosted guest demo on AWS Amplify Hosting
+## 1. Hosted guest demo on AWS Amplify
 
-The hosted demo is the same app built with `VITE_HOSTED=1` and served as static files. The Delhi example and the temporary check run fully in the browser. Accounts, private trips and AI assistance show where to find the local version. The repository already contains the build settings ([amplify.yml](../amplify.yml)) and security headers ([customHttp.yml](../customHttp.yml)).
+The hosted demo is the same app built with `npm run build:hosted` and served as static files. The Delhi example and the temporary check run fully in the browser. Accounts, private trips and AI assistance show where to find the local version.
 
-1. Open the AWS Amplify console in **Asia Pacific (Mumbai)** and create a new app.
-2. Choose **GitHub**, authorize access, and pick this repository and the `main` branch. You need admin access to the repository. Otherwise ask its owner to connect it.
-3. Amplify detects `amplify.yml`. Keep it and deploy.
-4. Open **Hosting → Rewrites and redirects**, choose to manage them as JSON and paste:
+The build gives every app route, such as `/sample` and `/check`, its own copy of the page, so direct links work without any redirect or rewrite rule. It also writes `amplify.jsonc`, which asks the newer AWS Amplify for single-page-app fallback, and copies [customHttp.yml](../customHttp.yml) for the older Amplify Hosting.
 
-   ```json
-   [
-     {
-       "source": "</^[^.]+$|\\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>",
-       "target": "/index.html",
-       "status": "200"
-     }
-   ]
-   ```
-
-   This sends app routes such as `/sample` and `/check` to the single-page app.
-
-5. Open the generated `amplifyapp.com` address and check `/`, `/sample` and `/check`. `/trips` should say _Available in the local version_.
-
-If the console labels differ slightly, the steps are the same: connect the repository, keep the build settings, add the rewrite.
-
-**Without GitHub access.** Build the hosted version and upload it by hand:
+**Upload a zip (works on both consoles, no GitHub access needed)**
 
 ```sh
 npm ci --ignore-scripts
-VITE_HOSTED=1 npm run build
-cp customHttp.yml dist/
-cd dist && zip -r ../cutoff-hosted.zip . && cd ..
+npm run build:hosted
 ```
 
-In the Amplify console choose **Deploy without Git**, upload `cutoff-hosted.zip`, then add the same rewrite as in step 4. Upload a new zip after each change.
+Zip the **contents** of `dist/`, not the folder itself. Then, in the Amplify console in **Asia Pacific (Mumbai)**:
+
+1. Choose **Create new app**, then **Deploy without Git**.
+2. Name the app `cutoff`, name the branch or environment `production`, and choose **Drag and drop**.
+3. Leave **Build** unticked. The zip already holds the built site.
+4. Drop the zip and choose **Save and deploy**.
+5. Open the address Amplify shows and check `/`, `/sample` and `/check`. `/trips` should say _Available in the local version_.
+
+To update, open the app's deployments and upload a new zip. No redirect rule is needed.
+
+**Connect the repository instead (needs admin access to it)**
+
+The newer AWS Amplify reads [amplify.jsonc](../amplify.jsonc) and the older Amplify Hosting reads [amplify.yml](../amplify.yml). Both run `npm run build:hosted`.
+
+**Security headers.** The older Amplify Hosting applies `customHttp.yml`. The newer AWS Amplify does not support custom headers for static sites, so there the hosted demo runs without them. The app itself works the same either way, and it sends no data because the hosted build makes no API requests.
 
 ## 2. Amazon Bedrock for text assistance
 

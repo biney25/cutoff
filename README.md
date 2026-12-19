@@ -75,7 +75,7 @@ The setup moves the rules into a `Cutoff` namespace, which Verified Permissions 
 
 ### Hosted demo on AWS Amplify
 
-The same app built with `VITE_HOSTED=1` is a static site. The Delhi example and the temporary check run fully in the browser. Accounts, private trips and AI assistance need the server, so on the hosted demo they point to these local setup steps instead. [amplify.yml](amplify.yml) holds the build and [customHttp.yml](customHttp.yml) the same security headers the local server sends. CI builds the hosted version on every push.
+`npm run build:hosted` builds the same app as a static site. The Delhi example and the temporary check run fully in the browser. Accounts, private trips and AI assistance need the server, so on the hosted demo they point to these local setup steps instead. Each app route gets its own copy of the page, so direct links work without a rewrite rule. [amplify.jsonc](amplify.jsonc) and [amplify.yml](amplify.yml) hold the build settings for the newer and older Amplify consoles, and [customHttp.yml](customHttp.yml) the security headers that the older Amplify Hosting applies. CI builds the hosted version on every push.
 
 ## Optional AI assistance
 

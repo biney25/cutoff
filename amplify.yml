@@ -12,7 +12,7 @@ frontend:
         - npm ci --ignore-scripts --no-audit --no-fund
     build:
       commands:
-        - VITE_HOSTED=1 npm run build
+        - npm run build:hosted
   artifacts:
     baseDirectory: dist
     files:

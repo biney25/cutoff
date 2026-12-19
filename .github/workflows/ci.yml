@@ -32,7 +32,7 @@ jobs:
       - run: npm test
       # The static guest build that AWS Amplify Hosting serves. See docs/HOSTING.md.
       - name: Hosted demo build
-        run: VITE_HOSTED=1 npm run build
+        run: npm run build:hosted && test -f dist/sample/index.html && test -f dist/amplify.jsonc
 
   proofs:
     name: Cedar Analysis proofs

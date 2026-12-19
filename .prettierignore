@@ -1,0 +1,2 @@
+# Amplify parses this as JSON with comments. Keep it free of trailing commas.
+amplify.jsonc

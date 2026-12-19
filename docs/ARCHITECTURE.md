@@ -10,7 +10,7 @@ flowchart LR
   W -->|Text, when chosen| K[Amazon Bedrock: Nova 2 Lite]
   W -->|Voice, or text otherwise| M[Meta Model API]
   W -->|Unconfirmed proposal| G
-  H[AWS Amplify Hosting: static guest build] --> E
+  H[AWS Amplify: static guest build] --> E
   H --> G
   R --> D[Decision and draft]
   D -->|Review and save| N[Local Node service]

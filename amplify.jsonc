@@ -1,0 +1,11 @@
+// Build settings for the newer AWS Amplify when it is connected to this repository.
+// The older Amplify Hosting reads amplify.yml instead. Both build the static guest demo.
+{
+  "name": "cutoff",
+  "deploy": {
+    "install": "npm ci --ignore-scripts --no-audit --no-fund",
+    "build": "npm run build:hosted",
+    "output_directory": "dist"
+  },
+  "spa_fallback": "/index.html"
+}
