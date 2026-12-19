@@ -1,3 +1,4 @@
+import { HOSTED } from './hosted'
 import { useQuery } from '@tanstack/react-query'
 import type { Capabilities } from '../../packages/contracts/assist'
 import { capabilities } from './api'
@@ -8,7 +9,7 @@ import { useApp } from './context'
 export function assistLabels(c?: Pick<Capabilities, 'textProvider'> | null) {
   const p = c?.textProvider
   return {
-    name: p === 'bedrock' ? 'Nova' : p === 'meta' ? 'Muse' : 'AI assistance',
+    name: p === 'bedrock' ? 'AI' : p === 'meta' ? 'Muse' : 'AI assistance',
     provider: p === 'bedrock' ? 'Amazon Bedrock' : p === 'meta' ? 'Meta' : 'the model provider',
   }
 }
@@ -23,11 +24,19 @@ export const modelLabel = (model: string) =>
 // names if an earlier screen already fetched them.
 export function useAssist(fetch = true) {
   const { museOff } = useApp()
+  const enabled = !HOSTED && fetch && !museOff
   const query = useQuery({
     queryKey: ['assist'],
     queryFn: ({ signal }) => capabilities(signal),
     retry: false,
-    enabled: fetch && !museOff,
+    enabled,
   })
-  return { ...query, labels: assistLabels(query.data) }
+  // A cached capability cannot turn an unavailable or opted-out service back on.
+  const canText = enabled && query.isSuccess && !!query.data?.text && !!query.data.textProvider
+  return {
+    ...query,
+    labels: assistLabels(query.data),
+    canText,
+    canCompare: canText && !!query.data?.contrast,
+  }
 }

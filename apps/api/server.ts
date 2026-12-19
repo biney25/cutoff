@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs'
 import { database, sweep } from './db'
 import { http } from './http'
 import { avpConfigured } from './avp'
+import { bedrockModel } from '../assist/bedrock'
 
 const dev = process.argv.includes('--dev')
 const port = Number(process.env.PORT ?? 4173)
@@ -63,6 +64,13 @@ process.once('SIGTERM', stop)
 server.listen(port, '127.0.0.1')
 try {
   await once(server, 'listening')
+  if (ready && process.env.CUTOFF_ASSIST !== 'off' && process.env.CUTOFF_TEXT_PROVIDER === 'bedrock') {
+    console.log(
+      bedrockModel()
+        ? 'Amazon Bedrock selected. Live access has not been checked.'
+        : 'Text assistance is off. Choose a supported CUTOFF_BEDROCK_MODEL for your region.',
+    )
+  }
   const aws = ready && avpConfigured() ? ' · Verified Permissions preview' : ''
   console.log(`Cutoff · ${origin} · ${ready ? 'local PostgreSQL + Cedar' : 'guest only'}${aws}`)
 } catch (error) {

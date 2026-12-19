@@ -1,10 +1,14 @@
 import type { ConverseCommandInput, ConverseCommandOutput } from '@aws-sdk/client-bedrock-runtime'
 import { AssistError, type TextProvider } from './provider'
 
-// Amazon Nova 2 Lite runs in-region in Asia Pacific (Mumbai). The AWS free plan does not
-// allow cross-Region inference profiles, so the default is the plain in-region model ID.
-export const BEDROCK_DEFAULT_MODEL = 'amazon.nova-2-lite-v1:0'
-export const bedrockModel = () => process.env.CUTOFF_BEDROCK_MODEL?.trim() || BEDROCK_DEFAULT_MODEL
+// Model and routing choices belong to the deployment. Never choose a cross-region
+// profile implicitly. Mumbai has no in-region Nova 2 Lite endpoint.
+export function bedrockModel(env: NodeJS.ProcessEnv = process.env) {
+  const model = env.CUTOFF_BEDROCK_MODEL?.trim()
+  const region = env.AWS_REGION?.trim() || env.AWS_DEFAULT_REGION?.trim()
+  if (!model || (region === 'ap-south-1' && model === 'amazon.nova-2-lite-v1:0')) return undefined
+  return model
+}
 const TOOL = 'cutoff_answer'
 
 export type Send = (input: ConverseCommandInput, signal: AbortSignal) => Promise<ConverseCommandOutput>
@@ -25,11 +29,11 @@ function failure(error: unknown, signal: AbortSignal) {
   return new AssistError('unavailable')
 }
 
-export function bedrockText(send: Send = awsSend, timeoutMs = 7000): TextProvider {
-  const modelId = bedrockModel()
+export function bedrockText(modelId: string, send: Send = awsSend, timeoutMs = 7000): TextProvider {
   return {
     name: 'bedrock',
-    model: () => modelId,
+    // A custom profile ARN can contain an account number.
+    model: () => (modelId.startsWith('arn:') ? 'Amazon Bedrock' : modelId),
     async complete(_route, system, input, schema) {
       const signal = AbortSignal.timeout(timeoutMs)
       let output: ConverseCommandOutput

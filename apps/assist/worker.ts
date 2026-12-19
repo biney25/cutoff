@@ -1,12 +1,13 @@
 import { AssistError, loadCredential, metaText, speech } from './provider'
-import { bedrockText } from './bedrock'
+import { bedrockModel, bedrockText } from './bedrock'
 import { draft } from './muse'
 import type { DraftInput } from '../../packages/contracts/assist'
 
-// Text runs on Amazon Bedrock when CUTOFF_TEXT_PROVIDER=bedrock, otherwise on Meta.
-// Voice always needs the Meta key, because the AWS free plan has no transcription service.
+// If the selected text provider is unavailable, never silently send the text to another.
 const key = loadCredential()
-const text = process.env.CUTOFF_TEXT_PROVIDER === 'bedrock' ? bedrockText() : key ? metaText(key) : null
+const onBedrock = process.env.CUTOFF_TEXT_PROVIDER === 'bedrock'
+const model = onBedrock ? bedrockModel() : undefined
+const text = onBedrock ? (model ? bedrockText(model) : null) : key ? metaText(key) : null
 process.send?.({ ready: !!text || !!key, text: text?.name ?? null, voice: key ? 'meta' : null })
 process.on('disconnect', () => process.exit(0))
 process.on('message', async (message: { id: string; audio?: Buffer; input?: DraftInput }) => {

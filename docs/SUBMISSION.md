@@ -1,6 +1,6 @@
 # Cutoff · The deadline before the delay
 
-**[Try the hosted demo](https://cutoff.amplify.app)** (no sign-up) · **[Watch the demo video (under 3 minutes)](https://www.youtube.com/watch?v=VIDEO_ID)**
+**[Try the demo](https://cutoff.amplify.app/)** · [Delhi example](https://cutoff.amplify.app/sample) · [Start a new check](https://cutoff.amplify.app/check)
 
 **132 minutes until landing. 12 minutes to act.** At 16:48 in Delhi, winter fog moves a traveler’s expected landing to 19:00. Their fixed ride is at 18:00. Buried in the confirmation is a more urgent line.
 
@@ -28,15 +28,15 @@ In a saved trip, a companion accepts responsibility for 17:00. A correction move
 
 Judges can try the guest experience on **AWS Amplify** without installing anything: the Delhi example and the temporary check run fully in the browser from a public link.
 
-Text assistance can run on **Amazon Bedrock**. Amazon Nova 2 Lite in the Mumbai Region reads the delay update and the booking terms. It must answer in a fixed JSON shape, and Cutoff then checks every suggestion against the traveler's own words, exactly as it does for Meta. A suggested landing time that does not appear in the update is discarded. Each button names the provider that receives the text.
+Our optional **Amazon Bedrock** adapter requires a structured reply and checks the proposed arrival against the update. We tested it with simulated replies. We have no live Bedrock benchmark. The public guest demo uses on-device rules.
 
 The Node service runs **AWS open-source Cedar 4.16.0** locally. It evaluates permissions using the signed-in account, current membership, task version, timing and acknowledgment. In a controlled two-session test, PostgreSQL rejected the old trip version with HTTP 409. On the current version, Cedar denied the report with HTTP 403. Neither attempt changed the trip. After the companion accepted 16:55, a single report committed. The owner reloaded and read that same revision. Provider status stayed unknown.
 
 ![Current-version report refusal and the separate read-only Cedar check](screens/refusal.webp)
 
-Tests only show the cases someone thought of. So we also proved the rules with **Cedar Analysis**, AWS's open-source symbolic compiler for Cedar. For every request the schema allows and every possible trip state, the cvc5 solver confirms that nothing is allowed on an expired trip, that only members can see a trip, and that a report needs the holder's acceptance of the current deadline. An old acceptance can never authorize a report on a changed deadline. When we deliberately removed the revision check, the prover produced a counterexample. CI repeats the proofs on every push to `main` and every pull request, and the log is public in the repository's Actions tab.
+**Cedar Analysis** checks nine properties of the access rules over 14 request shapes. We also checked for evaluation errors and verified every trip action remains possible for an authorized person. Removing the revision check made the solver produce a counterexample. The [workflow](../.github/workflows/ci.yml) includes these proofs on pull requests and pushes to `main`.
 
-The same rules can also run in **Amazon Verified Permissions**. One setup command moves them into the namespace the managed service requires and loads them with strict validation. The read-only access check then shows the AWS decision next to the local one. Across 4,000 generated trip states, the converted rules made the same decision as the originals under both Cedar 4.16 and Cedar 4.7, the version Verified Permissions runs.
+We also prepared the policies for **Amazon Verified Permissions**. Across 4,000 generated trip states, local Cedar gave the same answers for the original and namespaced policies. We tested this conversion locally. The optional managed preview is limited to practice trips and has no authority to save a report.
 
 ## What changed in testing
 
@@ -44,7 +44,7 @@ We shortened the Meta response format so models could point to numbered clauses.
 
 We also fixed a parsing bug found in review. An update like “landing at 7:30 pm instead of 5:15” used to suggest 05:15, the superseded time. Cutoff now ignores the time after “instead of” or “rather than” and proposes 19:30. The traveler still confirms the arrival before it is used. The parser now also reads train updates such as “late by 5 hours, reaching Delhi at 22:00” and labels a station pickup as such, without mistaking a hotel's “guests arriving after 22:00” for the traveler's arrival.
 
-Finally, five people who had not seen Cutoff tried it on a phone. Given the same fictional confirmation, only 1 of 5 named the 17:00 change deadline when reading it alone. With Cutoff, all 5 did. Cutoff took longer, a median of 74 seconds against 42, because it asks the traveler to confirm each time. Two questions came up that it does not answer yet: whether a waiting allowance covers a delay, and whom to contact. See the [results and their limits](USER-TEST.md).
+In a [five-person phone check](USER-TEST.md), one person named the 17:00 deadline when reading the confirmation alone. All five named it using Cutoff. The median was 42 seconds reading and 74 seconds using the app. Everyone read the same fictional case first, and only the second round included typing and confirming. This small test measures recognition of the deadline. It cannot establish a time saving.
 
 ## AI tools we used
 
@@ -52,7 +52,7 @@ Finally, five people who had not seen Cutoff tried it on a phone. Given the same
 - **Claude** (Anthropic) for code review, the “instead of” parsing fix, train arrival support, the WhatsApp and email buttons, the Cedar Analysis proofs, the Amazon Verified Permissions adapter and setup script, the Amazon Bedrock provider, the hosted Amplify build, their tests, the CI workflow, LICENSE, SECURITY.md and these submission updates.
 - **OpenAI image generation** for the original travel objects.
 - **dots**, OpenAI's AI assistant, for developing the landing concept with the team.
-- **Amazon Bedrock** (Amazon Nova 2 Lite) at runtime for text, only when the operator chooses it and a traveler opts in. It proposes values under the same checks as Meta.
+- **Amazon Bedrock** integration with simulated responses in tests. The public demo runs without a model.
 - **Meta Model API** at runtime, only when a traveler opts in: Muse Voice Transcribe 1.0, Ember 1.1, Spark 1.3 and Wonder 1.0. They propose values. They never confirm terms, grant access or save a trip.
 - **eSpeak NG** for synthetic voice test fixtures and **Kokoro-82M** for the demo video narration.
 
