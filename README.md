@@ -11,8 +11,8 @@
 ## Where AWS fits
 
 - **Amazon Bedrock** runs the optional text assistance on Amazon Nova 2 Lite in the Mumbai Region. It reads delay updates and booking terms, and every suggestion is checked against the traveler's own words before it is shown.
-- **AWS Amplify Hosting** serves the no-sign-up demo, so the Delhi example and the temporary check run from a public link.
-- **Cedar**, AWS's open-source policy engine, decides who may act on a shared trip. **Cedar Analysis** proves its key properties on every push, and **Amazon Verified Permissions** can run the same rules as a managed service.
+- **AWS Amplify** serves the no-sign-up demo, so the Delhi example and the temporary check run from a public link.
+- **Cedar**, AWS's open-source policy engine, decides who may act on a shared trip. **Cedar Analysis** proves its key properties on every push to `main` and every pull request, and **Amazon Verified Permissions** can run the same rules as a managed service.
 
 [Short write-up](docs/SUBMISSION.md) · [AWS setup](docs/AWS-SETUP.md) · [Review walkthrough](docs/REVIEW.md) · [Test results](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Credits and AI disclosure](THIRD_PARTY_NOTICES.md)
 
@@ -60,7 +60,7 @@ The rules are also checked with **[Cedar Analysis](https://aws.amazon.com/blogs/
 CVC5=/path/to/cvc5 npm run prove
 ```
 
-This needs Rust and [cvc5 1.3.1](https://github.com/cvc5/cvc5/releases/tag/cvc5-1.3.1). [CI](.github/workflows/ci.yml) runs it on every push.
+This needs Rust and [cvc5 1.3.1](https://github.com/cvc5/cvc5/releases/tag/cvc5-1.3.1). [CI](.github/workflows/ci.yml) runs it on every push to `main` and every pull request.
 
 ### Optional Amazon Verified Permissions
 
@@ -75,7 +75,7 @@ The setup moves the rules into a `Cutoff` namespace, which Verified Permissions 
 
 ### Hosted demo on AWS Amplify
 
-`npm run build:hosted` builds the same app as a static site. The Delhi example and the temporary check run fully in the browser. Accounts, private trips and AI assistance need the server, so on the hosted demo they point to these local setup steps instead. Each app route gets its own copy of the page, so direct links work without a rewrite rule. [amplify.jsonc](amplify.jsonc) and [amplify.yml](amplify.yml) hold the build settings for the newer and older Amplify consoles, and [customHttp.yml](customHttp.yml) the security headers that the older Amplify Hosting applies. CI builds the hosted version on every push.
+`npm run build:hosted` builds the same app as a static site. The Delhi example and the temporary check run fully in the browser. Accounts, private trips and AI assistance need the server, so on the hosted demo they point to these local setup steps instead. Each app route gets its own copy of the page, so direct links work without a rewrite rule. [amplify.jsonc](amplify.jsonc) and [amplify.yml](amplify.yml) hold the build settings for the newer and older Amplify consoles, and [customHttp.yml](customHttp.yml) the security headers that the older Amplify Hosting applies. CI builds the hosted version on every push to `main` and every pull request.
 
 ## Optional AI assistance
 
@@ -100,7 +100,7 @@ The service has no live flight or train feed, provider integration, notification
 | `npm run prove`         | Cedar Analysis proofs of the access rules (needs Rust and cvc5)                |
 | `npm run avp:setup`     | Create or refresh the optional Verified Permissions policy store               |
 
-[GitHub Actions](.github/workflows/ci.yml) runs lint, the type check, the build, `npm test`, the hosted build and the Cedar Analysis proofs on every push and pull request. The browser journeys run there on request from the Actions tab.
+[GitHub Actions](.github/workflows/ci.yml) runs lint, the type check, the build, `npm test`, the hosted build and the Cedar Analysis proofs on every push to `main` and every pull request. The browser journeys run there on request from the Actions tab.
 
 Browser tests use installed Chrome on Windows. For Edge, set `CUTOFF_BROWSER` to `msedge`. On other platforms install the test browser with `npx playwright install chromium`. Run the build before invoking browser tests alone. The automated checks do not call Meta or Bedrock.
 

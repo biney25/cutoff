@@ -1,4 +1,4 @@
-# AWS Amplify Hosting build for the hosted guest demo. See docs/HOSTING.md.
+# AWS Amplify Hosting build for the hosted guest demo. See docs/AWS-SETUP.md.
 # The static build has no server: the Delhi example and the temporary check run in the
 # browser; accounts, private trips and AI assistance stay in the local version.
 version: 1

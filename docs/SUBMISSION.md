@@ -26,7 +26,7 @@ In a saved trip, a companion accepts responsibility for 17:00. A correction move
 
 ## Where AWS fits
 
-Judges can try the guest experience on **AWS Amplify Hosting** without installing anything: the Delhi example and the temporary check run fully in the browser from a public link.
+Judges can try the guest experience on **AWS Amplify** without installing anything: the Delhi example and the temporary check run fully in the browser from a public link.
 
 Text assistance can run on **Amazon Bedrock**. Amazon Nova 2 Lite in the Mumbai Region reads the delay update and the booking terms. It must answer in a fixed JSON shape, and Cutoff then checks every suggestion against the traveler's own words, exactly as it does for Meta. A suggested landing time that does not appear in the update is discarded. Each button names the provider that receives the text.
 
@@ -34,7 +34,7 @@ The Node service runs **AWS open-source Cedar 4.16.0** locally. It evaluates per
 
 ![Current-version report refusal and the separate read-only Cedar check](screens/refusal.webp)
 
-Tests only show the cases someone thought of. So we also proved the rules with **Cedar Analysis**, AWS's open-source symbolic compiler for Cedar. For every request the schema allows and every possible trip state, the cvc5 solver confirms that nothing is allowed on an expired trip, that only members can see a trip, and that a report needs the holder's acceptance of the current deadline. An old acceptance can never authorize a report on a changed deadline. When we deliberately removed the revision check, the prover produced a counterexample. CI repeats the proofs on every push, and the log is public in the repository's Actions tab.
+Tests only show the cases someone thought of. So we also proved the rules with **Cedar Analysis**, AWS's open-source symbolic compiler for Cedar. For every request the schema allows and every possible trip state, the cvc5 solver confirms that nothing is allowed on an expired trip, that only members can see a trip, and that a report needs the holder's acceptance of the current deadline. An old acceptance can never authorize a report on a changed deadline. When we deliberately removed the revision check, the prover produced a counterexample. CI repeats the proofs on every push to `main` and every pull request, and the log is public in the repository's Actions tab.
 
 The same rules can also run in **Amazon Verified Permissions**. One setup command moves them into the namespace the managed service requires and loads them with strict validation. The read-only access check then shows the AWS decision next to the local one. Across 4,000 generated trip states, the converted rules made the same decision as the originals under both Cedar 4.16 and Cedar 4.7, the version Verified Permissions runs.
 
