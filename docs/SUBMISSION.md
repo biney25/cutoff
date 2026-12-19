@@ -1,6 +1,6 @@
 # Cutoff · The deadline before the delay
 
-**[Try the hosted demo](https://AMPLIFY_URL)** (no sign-up) · **[Watch the demo video (under 3 minutes)](https://www.youtube.com/watch?v=VIDEO_ID)**
+**[Try the hosted demo](https://cutoff.amplify.app)** (no sign-up) · **[Watch the demo video (under 3 minutes)](https://www.youtube.com/watch?v=VIDEO_ID)**
 
 **132 minutes until landing. 12 minutes to act.** At 16:48 in Delhi, winter fog moves a traveler’s expected landing to 19:00. Their fixed ride is at 18:00. Buried in the confirmation is a more urgent line.
 
@@ -49,7 +49,7 @@ We also fixed a parsing bug found in review. An update like “landing at 7:30 p
 - **OpenAI Codex** for implementation, design integration, debugging, testing, documentation, demo scripting and editing.
 - **Claude** (Anthropic) for code review, the “instead of” parsing fix, train arrival support, the WhatsApp and email buttons, the Cedar Analysis proofs, the Amazon Verified Permissions adapter and setup script, the Amazon Bedrock provider, the hosted Amplify build, their tests, the CI workflow, LICENSE, SECURITY.md and these submission updates.
 - **OpenAI image generation** for the original travel objects.
-- **Dot** for developing the landing concept with the team.
+- **dots**, OpenAI's AI assistant, for developing the landing concept with the team.
 - **Amazon Bedrock** (Amazon Nova 2 Lite) at runtime for text, only when the operator chooses it and a traveler opts in. It proposes values under the same checks as Meta.
 - **Meta Model API** at runtime, only when a traveler opts in: Muse Voice Transcribe 1.0, Ember 1.1, Spark 1.3 and Wonder 1.0. They propose values. They never confirm terms, grant access or save a trip.
 - **eSpeak NG** for synthetic voice test fixtures and **Kokoro-82M** for the demo video narration.

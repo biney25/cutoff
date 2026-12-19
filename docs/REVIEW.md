@@ -4,7 +4,7 @@ Start the service with the [local setup](../README.md#run-it-locally). Use synth
 
 ## Hosted demo, nothing to install
 
-Open the [hosted demo](https://AMPLIFY_URL) on AWS Amplify Hosting. Steps 1 to 6 below work there exactly as on a local install, without an account. Accounts, private trips and AI assistance say _Available in the local version_ and link to the setup steps.
+Open the [hosted demo](https://cutoff.amplify.app) on AWS Amplify. Steps 1 to 6 below work there exactly as on a local install, without an account. Accounts, private trips and AI assistance say _Available in the local version_ and link to the setup steps.
 
 ## One traveler, no account
 
