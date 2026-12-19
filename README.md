@@ -4,7 +4,7 @@
 
 **132 minutes until landing. 12 minutes to act.** When winter fog delays a flight or train, the deadline that matters is often the one for changing your next booking, and it comes before you arrive. Cutoff finds that deadline in your booking terms, shows the exact clause it came from and drafts the message to send.
 
-**[Try the hosted demo](https://AMPLIFY_URL)** (no sign-up) · **[Watch the demo video](https://www.youtube.com/watch?v=VIDEO_ID)** (under 3 minutes)
+**[Try the hosted demo](https://cutoff.amplify.app)** (no sign-up) · **[Watch the demo video](https://www.youtube.com/watch?v=VIDEO_ID)** (under 3 minutes)
 
 ![The Delhi example shows the 17:00 request deadline alongside the original wording and the 19:20 ready time.](docs/screens/sample.webp)
 
