@@ -88,7 +88,7 @@ export function decide(b: Booking, arrival: Moment | null, now: number): Decisio
           ? 'Check-in opening time alone gives no latest arrival.'
           : 'The latest arrival hasn’t been checked.'
   } else if (!arrival) result.why = 'Add a confirmed arrival estimate to check timing.'
-  else if (b.minutes === null) result.why = 'Time from landing to this booking is still unknown.'
+  else if (b.minutes === null) result.why = 'Time from arrival to this booking is still unknown.'
   else if (!b.independent)
     result.why = 'This estimate depends on another booking. Check a separate way to get there.'
   else {
@@ -163,7 +163,7 @@ export const difference = (d: Decision) =>
 export function draftMessage(d: Decision, short = false) {
   const { b, ready, obligation } = d
   const what = { transfer: 'pickup', stay: 'stay', activity: 'activity', other: 'booking' }[b.type]
-  const prefix = short ? '' : 'My flight is delayed. '
+  const prefix = short ? '' : 'My arrival is delayed. '
   const when = ready
     ? `around ${ready.time} on ${shortDate(ready.date)} (${ready.zone === 'Asia/Kolkata' ? 'India time' : ready.zone.replaceAll('_', ' ')})`
     : 'later than planned'

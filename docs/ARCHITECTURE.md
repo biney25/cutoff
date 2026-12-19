@@ -6,14 +6,20 @@ A traveler supplies an arrival and a short statement from a booking. A requireme
 flowchart LR
   E[Read-only example] --> R[Time and evidence rules]
   G[Temporary check] --> R
-  G -->|Explicit opt-in only| W[Separate Muse worker]
+  G -->|Explicit opt-in only| W[Separate assist worker]
+  W -->|Text, when chosen| K[Amazon Bedrock: Nova 2 Lite]
+  W -->|Voice, or text otherwise| M[Meta Model API]
   W -->|Unconfirmed proposal| G
+  H[AWS Amplify: static guest build] --> E
+  H --> G
   R --> D[Decision and draft]
   D -->|Review and save| N[Local Node service]
   B[Second signed-in profile] --> N
   N -->|Validate again| R
   N -->|Current account and trip| C[AWS open-source Cedar]
   N -->|Authorized transaction| P[(PostgreSQL)]
+  N -.->|Optional read-only preview| V[Amazon Verified Permissions]
+  A[Cedar Analysis proofs in CI] -.->|Proves properties of| C
 ```
 
 ## Where information lives
@@ -33,7 +39,7 @@ Account expiry, link validity and retention always use the service clock. A save
 
 [Input validation](../packages/contracts/input.ts) checks the submitted wording and required fields. [Time calculations](../packages/domain/time.ts) resolve the calendar date, local time, offset and IANA zone to an instant. A nonexistent time needs correction. A repeated time requires choosing its offset.
 
-- Expected ready time is landing plus the traveler’s total allowance to that booking.
+- Expected ready time is the arrival, by flight or train, plus the traveler’s total allowance to that booking.
 - For fixed requirements, margin is the required instant minus expected readiness. Negative means late.
 - A relative change rule subtracts elapsed minutes from the fixed pickup. _More than_ and _before_ exclude equality. _At least_ and _by_ include the exact instant.
 - [Ranking](../packages/domain/decide.ts) uses the applicable, checked action deadline. A closed window, unknown condition, reported request and booking that still fits have different next steps.
@@ -41,7 +47,7 @@ Account expiry, link validity and retention always use the service clock. A save
 
 ## The authorization boundary
 
-The service loads the [Cedar schema](../apps/api/access.cedarschema) and [policies](../apps/api/access.cedar) through the [official engine](https://github.com/cedar-policy/cedar/tree/main/cedar-wasm). A failed bundle validation prevents private operations. [The adapter](../apps/api/policy.ts) derives entities from the signed-in account and stored records. A client cannot supply its own role.
+The service loads the [Cedar schema](../apps/api/access.cedarschema) and [policies](../apps/api/access.cedar) through the [official engine](https://github.com/cedar-policy/cedar/tree/main/cedar-wasm). A failed bundle validation prevents private operations. [The adapter](../apps/api/policy.ts) derives entities from the signed-in account and stored records. A client cannot supply its own role. [Cedar Analysis proofs](../tools/cedar-proofs/src/main.rs) check properties of these rules for every well-typed request. An optional [Verified Permissions adapter](../apps/api/avp.ts) sends the same request to a managed AWS policy store for the read-only access check only.
 
 The [state transitions](../packages/domain/work.ts) distinguish a trip revision from a booking task version. A contact action has a type, version, phase, cutoff and inclusion rule. Reassigning the task, changing the obligation or crossing its deadline can invalidate an acknowledgment. A label change alone need not. Reporting, correcting a report and finishing follow-up are separate operations.
 
@@ -53,8 +59,8 @@ The [state transitions](../packages/domain/work.ts) distinguish a trip revision 
 
 ## Assistance and limits
 
-[The worker](../apps/assist/worker.ts) receives an absolute credential-file path, a narrow environment and explicit input. It has no database connection or trip mutation API. The [adapter](../apps/assist/muse.ts) checks output structure, links proposals back to the input excerpt and discards unsupported times. A failed or canceled request leaves manual entry available. A voice upload is a separate opt-in action after recording, limited to a 20-second mono WAV. Speech is an estimate, never a source for provider terms.
+[The worker](../apps/assist/worker.ts) receives a narrow environment and explicit input: the Meta credential-file path, and the standard AWS variables only when `CUTOFF_TEXT_PROVIDER=bedrock`. Text then goes to [Amazon Nova 2 Lite on Bedrock](../apps/assist/bedrock.ts) in the Mumbai Region, which must answer through one forced tool in the requested JSON shape. Voice always goes to Meta. It has no database connection or trip mutation API. The [adapter](../apps/assist/muse.ts) checks output structure, links proposals back to the input excerpt and discards unsupported times. A failed or canceled request leaves manual entry available. A voice upload is a separate opt-in action after recording, limited to a 20-second mono WAV. Speech is an estimate, never a source for provider terms.
 
 The [database schema](../infra/001.sql) supports an owner and one companion. An account can belong to five trips. A temporary check can include three bookings. After saving, the owner can add more, up to eight per trip. Each trip retains up to 80 recent changes. A one-use invitation expires after 30 minutes. Trips expire after 30 days. Receipts expire after 24 hours. A startup and periodic sweep clears expired records. Logical expiry can precede physical removal.
 
-This version binds to loopback. The database runs on the same computer and includes a local migration account and limited runtime role. Anyone with sufficient access to the host may be able to read its files. No cloud identity, hosted service, production backup, real booking integration or third-party retention guarantee is claimed.
+This version binds to loopback. The database runs on the same computer and includes a local migration account and limited runtime role. Anyone with sufficient access to the host may be able to read its files. No cloud identity, hosted server, production backup, real booking integration or third-party retention guarantee is claimed. The app calls AWS only for two optional features: Bedrock text assistance when `CUTOFF_TEXT_PROVIDER=bedrock`, and the Verified Permissions preview when `CUTOFF_AVP_STORE` is set. The [hosted demo](AWS-SETUP.md#1-hosted-guest-demo-on-aws-amplify-hosting) is the static guest build with no server: it makes no API calls at all.

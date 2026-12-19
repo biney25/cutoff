@@ -1,0 +1,13 @@
+[package]
+name = "cutoff-cedar-proofs"
+version = "1.0.0"
+edition = "2021"
+publish = false
+description = "Proves properties of Cutoff's Cedar access rules with AWS's open-source Cedar Analysis tools"
+license = "MIT"
+
+[dependencies]
+# Pinned to the Cedar version the app runs through @cedar-policy/cedar-wasm 4.16.0.
+cedar-policy = "=4.16.0"
+cedar-policy-symcc = "=0.10.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "io-util"] }

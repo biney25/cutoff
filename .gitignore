@@ -1,4 +1,5 @@
 node_modules/
+tools/cedar-proofs/target/
 .codex-attachments/
 .codex/
 .aws/

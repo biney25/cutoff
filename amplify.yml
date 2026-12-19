@@ -1,0 +1,22 @@
+# AWS Amplify Hosting build for the hosted guest demo. See docs/HOSTING.md.
+# The static build has no server: the Delhi example and the temporary check run in the
+# browser; accounts, private trips and AI assistance stay in the local version.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install
+        - nvm use
+        # Native packages for PostgreSQL and Argon2 are not needed for a static build.
+        - npm ci --ignore-scripts --no-audit --no-fund
+    build:
+      commands:
+        - npm run build:hosted
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

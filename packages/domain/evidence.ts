@@ -61,7 +61,11 @@ export function estimate(text: string): Partial<Wall> & { place?: string; ambigu
   const place = text.match(
     /\b(Delhi|Mumbai|Kolkata|Goa|Chennai|Bengaluru|Bangalore|Hyderabad|Jaipur|London|Paris|Dubai|Tokyo|New York)\b/i,
   )?.[0]
-  const update = text.split(/\b(?:correction|actually|instead|revised to|now landing)\b/i).at(-1) ?? text
+  // "19:30 instead of 17:15" names the superseded time after the marker, so drop
+  // that phrase first. A bare "instead" or "actually" still introduces the new time.
+  const withoutSuperseded = text.replace(/\b(?:instead of|rather than)\b[^.!?\n,;]*/gi, ' ')
+  const update =
+    withoutSuperseded.split(/\b(?:correction|actually|instead|revised to|now landing)\b/i).at(-1) ?? text
   const arrivals = update
     .split(/(?<=[.!?])\s+|\n|,\s*(?:but|and)\b/i)
     .filter((s) => !/\b(pick[ -]?up|cab|driver|taxi|shuttle|hotel|tour)\b/i.test(s))
@@ -231,7 +235,10 @@ export function suggest(source: string): Hint {
   const relative = action && relativeTerm(action)
   return {
     type,
-    label: defaultLabels[type],
+    label:
+      type === 'transfer' && /\b(?:railway|station|platform|train)\b/i.test(text)
+        ? 'Station pickup'
+        : defaultLabels[type],
     pickup,
     requiredTime: reqTime || '',
     requiredQuote: req || '',
@@ -256,7 +263,7 @@ export function suggest(source: string): Hint {
 export function splitInput(raw: string) {
   const chunks = clean(raw)
     .split(
-      /\n+|(?<=[.!?])\s+(?=(?:(?:my|the|fixed|private|airport|a) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity|flight|walk)\b)|(?:,|;)\s*(?:but\s+)?(?=(?:(?:my|the|fixed|private|airport) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity)\b)/i,
+      /\n+|(?<=[.!?])\s+(?=(?:(?:my|the|fixed|private|airport|a) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity|flight|train|walk)\b)|(?:,|;)\s*(?:but\s+)?(?=(?:(?:my|the|fixed|private|airport) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity)\b)/i,
     )
     .map(clean)
     .filter(Boolean)
@@ -264,10 +271,15 @@ export function splitInput(raw: string) {
   const excerpts: string[] = []
   const leftover: string[] = []
   for (const c of chunks) {
+    // Trains report delays as "late by 4 hours" and "reaching at 22:00", so allow
+    // those forms without letting hotel lines such as "guests arriving later" through.
     const arrival =
-      /\b(?:land(?:s|ing)?|flight|delayed|arrive|eta|reach|pahuchunga|pahunchunga)\b|पहुँच|लैंड|फ्लाइट/i.test(c) &&
-      !/\b(?:fixed|notify|pick[ -]?up|driver|hotel|cab|transfer|change|by|before|latest|tour|check-in)\b/i.test(
+      (/\b(?:land(?:s|ing)?|flight|train|delayed|running late|late by|arrive|eta|reach|pahuchunga|pahunchunga)\b|पहुँच|लैंड|फ्लाइट|ट्रेन/i.test(
         c,
+      ) ||
+        /\b(?:arriv(?:es|ing)|reach(?:es|ing))\b[^.!?\n]{0,25}\d/i.test(c)) &&
+      !/\b(?:fixed|notify|pick[ -]?up|driver|hotel|cab|transfer|change|by|before|latest|tour|check-in|guests?|property|front desk|call|contact)\b/i.test(
+        c.replace(/\blate by\b/gi, 'late'),
       )
     if (arrival && excerptLimit([update, c].join('\n'))) update = [update, c].filter(Boolean).join('\n')
     else if (

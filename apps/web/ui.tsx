@@ -17,12 +17,15 @@ import {
   Check,
   Copy,
   LoaderCircle,
+  Mail,
+  MessageCircle,
   Info,
   ShieldCheck,
   TriangleAlert,
   X,
 } from 'lucide-react'
 import { TravelArt, type TravelItem } from './travel-art'
+import { LOCAL_GUIDE } from './hosted'
 import { choices, local, shortDate, type Moment, type Wall } from '../../packages/domain/time'
 import { ApiError, message, Uncertain, commit, reconcile, type Pending, type Update } from './api'
 
@@ -316,6 +319,27 @@ export function CopyButton({
     </div>
   )
 }
+// Opens the traveler's own WhatsApp or mail app with the draft filled in.
+// Cutoff stores no contact and sends nothing, so the traveler still picks the
+// recipient and presses send there.
+export const whatsappHref = (text: string) => 'https://wa.me/?text=' + encodeURIComponent(text.trim())
+export const mailHref = (text: string, subject: string) =>
+  `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.trim())}`
+export function ShareLinks({ text, subject }: { text: string; subject: string }) {
+  if (!text.trim()) return null
+  return (
+    <div className="actions" role="group" aria-label="Open this draft in another app">
+      <a className="btn secondary" href={whatsappHref(text)} target="_blank" rel="noopener noreferrer">
+        <MessageCircle size={17} />
+        Open in WhatsApp
+      </a>
+      <a className="btn secondary" href={mailHref(text, subject)}>
+        <Mail size={17} />
+        Open in email
+      </a>
+    </div>
+  )
+}
 export function Unavailable({
   privatePage = false,
   error,
@@ -326,13 +350,25 @@ export function Unavailable({
   retry?: () => void
 }) {
   const unavailable = error instanceof ApiError && error.status === 404
+  const hosted = error instanceof ApiError && error.code === 'hosted'
   return (
     <Page narrow>
       <Title art="map" kicker="Cutoff" sub={error ? message(error) : 'This address doesn’t lead to a page.'}>
-        {unavailable ? 'Trip unavailable' : error ? 'Unable to load this page' : 'Page not found'}
+        {hosted
+          ? 'Available in the local version'
+          : unavailable
+            ? 'Trip unavailable'
+            : error
+              ? 'Unable to load this page'
+              : 'Page not found'}
       </Title>
       <div className="actions">
-        {retry && !unavailable && <Button onClick={retry}>Try again</Button>}
+        {hosted && (
+          <a className="btn primary" href={LOCAL_GUIDE} target="_blank" rel="noopener noreferrer">
+            How to run it locally
+          </a>
+        )}
+        {retry && !unavailable && !hosted && <Button onClick={retry}>Try again</Button>}
         <Link to={privatePage ? '/trips' : '/'} className="btn secondary">
           {privatePage ? 'My trips' : 'Home'}
         </Link>

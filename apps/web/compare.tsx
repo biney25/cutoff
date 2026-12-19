@@ -9,6 +9,7 @@ import { type Booking, type Decision, termsEqual } from '../../packages/domain/t
 import { command, message, muse } from './api'
 import { estimate, privacyHint, safeText } from '../../packages/domain/evidence'
 import { useApp } from './context'
+import { useAssist } from './assist-info'
 import { transition } from '../../packages/domain/work'
 
 function Result({ title, d, time }: { title: string; d: Decision; time: Moment }) {
@@ -33,6 +34,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
   const { museOff } = useApp()
   const saved = plan.arrival!
   const sample = mode === 'sample'
+  const { labels: ai } = useAssist(!sample)
   const practice = sample || mode === 'practice'
   const [start, setStart] = useState({ arrival: saved, rev: t?.rev })
   const [wall, set] = useState<Wall>(saved)
@@ -91,7 +93,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
       const a = r.arrival
       if (a.time) {
         update({ time: a.time, date: a.date || wall.date, zone: a.zone || wall.zone })
-        hint('Suggested by Muse. Check the date, time and zone before comparing.')
+        hint(`Suggested by ${ai.name}. Check the date, time and zone before comparing.`)
       } else hint('Please enter the exact time, including morning or evening.')
     } catch (e) {
       if (!ac.signal.aborted) fail(message(e))
@@ -136,7 +138,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
       <div>
         <Back onClick={cancel}>Cancel preview</Back>
         <Title nested kicker="Preview only" sub={`Current estimate · ${dateTime(saved)}`}>
-          What if you land later?
+          What if you arrive later?
         </Title>
       </div>
       {!fresh && (
@@ -174,7 +176,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
         )}
         {!sample && (
           <>
-            <TimeFields title="Proposed landing" value={wall} change={update} />
+            <TimeFields title="Proposed arrival" value={wall} change={update} />
             <details>
               <summary>
                 Type or speak an update <ChevronDown size={17} />
@@ -212,7 +214,7 @@ export function Compare({ switchExample }: { switchExample?: (time: string, ride
                       onClick={extract}
                     >
                       <Sparkles size={16} />
-                      Draft with Muse · sends to Meta
+                      Draft with {ai.name} · sends to {ai.provider}
                     </Button>
                   )}
                   <Button

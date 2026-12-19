@@ -32,6 +32,7 @@ import {
   Loading,
   Modal,
   Notice,
+  ShareLinks,
   Unavailable,
 } from './ui'
 import { bookingPath, status, useSpace } from './workspace'
@@ -63,6 +64,7 @@ import { allowedOutcomes } from '../../packages/domain/work'
 import { dateTime, describe, local, remaining, shortDate, type Moment } from '../../packages/domain/time'
 import { command, get, message, muse } from './api'
 import { useApp } from './context'
+import { useAssist } from './assist-info'
 
 const groupName: Record<Group, string> = {
   timed: 'Act soon',
@@ -116,7 +118,7 @@ export function Arrival({ children }: { children?: ReactNode }) {
     <div className="arrival-bar">
       <PlaneLanding size={22} />
       <div>
-        <div className="micro">Estimated landing {plan.place && '· ' + plan.place}</div>
+        <div className="micro">Estimated arrival {plan.place && '· ' + plan.place}</div>
         {a ? (
           <div className="arrival-value">
             {plan.baseline && a.ms !== plan.baseline.ms && (
@@ -609,7 +611,7 @@ export function Evidence({ d, children }: { d: Decision; children?: ReactNode })
       <dl className="math">
         {a && (
           <>
-            <dt>Landing estimate</dt>
+            <dt>Arrival estimate</dt>
             <dd>
               <At value={a} />
             </dd>
@@ -740,6 +742,7 @@ function PolicyCheck({ b }: { b: Booking }) {
         actionVersion: number
         ref: string
         reason: string
+        aws?: { decision: 'allow' | 'deny' | 'unavailable'; engine: string }
       }>(bookingPath(t!, b) + '/access'),
   })
   const r = result.data
@@ -764,6 +767,19 @@ function PolicyCheck({ b }: { b: Booking }) {
             <span>
               {roleName(r.role)} · Trip v{r.rev} · Task v{r.actionVersion}
             </span>
+            {r.aws && (
+              <p className="aws-check">
+                <span className="micro">AWS cloud · {r.aws.engine}</span>
+                <br />
+                {r.aws.decision === 'unavailable'
+                  ? 'Not reachable right now. The local decision above still applies.'
+                  : `Report · ${r.aws.decision === 'allow' ? 'Allow' : 'Deny'} · ${
+                      (r.aws.decision === 'allow') === r.allowed
+                        ? 'matches local Cedar'
+                        : 'differs from local Cedar'
+                    }`}
+              </p>
+            )}
             <small>
               {r.engine} · Policy {r.bundleId}
               <br />
@@ -909,6 +925,7 @@ export function MessageEditor() {
     origin.current.phase !== d.obligation?.phase ||
     !canCompose(d, !!t?.shared, role)
   const example = mode === 'sample'
+  const { labels: ai } = useAssist(!example)
   const draftGuard = useDirty(text !== origin.current.template && !stale && !example, undefined, {
     title: 'Discard your draft?',
     description: 'Edits to this message aren’t saved.',
@@ -988,7 +1005,7 @@ export function MessageEditor() {
                       ? shorter
                         ? 'Full version'
                         : 'Shorter version'
-                      : 'Make shorter · sends instruction only to Meta'}
+                      : `Make shorter · sends instruction only to ${ai.provider}`}
                   </Button>
                 )}
                 {!example && (
@@ -1021,7 +1038,12 @@ export function MessageEditor() {
                     : 'Copied. Send it yourself in the original booking channel.'
                 }
               />
-              <p className="hint">Cutoff won’t send this or mark it complete. Provider status is unknown.</p>
+              {!example && fresh && <ShareLinks text={text} subject={`Delayed arrival: ${b.label}`} />}
+              <p className="hint">
+                {example
+                  ? 'Cutoff won’t send this or mark it complete. Provider status is unknown.'
+                  : 'Cutoff won’t send this or mark it complete. WhatsApp and email open your own app with the text filled in, and you choose who gets it. Provider status is unknown.'}
+              </p>
               {t && d.obligation && acknowledged(d) && (
                 <Button
                   variant="secondary"

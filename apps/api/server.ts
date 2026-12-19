@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { database, sweep } from './db'
 import { http } from './http'
+import { avpConfigured } from './avp'
 
 const dev = process.argv.includes('--dev')
 const port = Number(process.env.PORT ?? 4173)
@@ -62,7 +63,8 @@ process.once('SIGTERM', stop)
 server.listen(port, '127.0.0.1')
 try {
   await once(server, 'listening')
-  console.log(`Cutoff · ${origin} · ${ready ? 'local PostgreSQL + Cedar' : 'guest only'}`)
+  const aws = ready && avpConfigured() ? ' · Verified Permissions preview' : ''
+  console.log(`Cutoff · ${origin} · ${ready ? 'local PostgreSQL + Cedar' : 'guest only'}${aws}`)
 } catch (error) {
   await stop()
   throw error

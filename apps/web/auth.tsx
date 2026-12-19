@@ -359,11 +359,11 @@ export function Account() {
         <section className="panel stack">
           <h2>Assistance</h2>
           <Choice checked={!museOff} onChange={(v) => setMuseOff(!v)}>
-            Offer Muse on this device
+            Offer AI assistance on this device
           </Choice>
           <p className="hint">
-            Each text or audio request requires your choice. Disabling Muse stops future requests. It can’t
-            recall anything already shared with Meta.
+            Each text or audio request requires your choice. Turning this off stops future requests. It can’t
+            recall anything already shared with the model provider (Amazon Bedrock or Meta).
           </p>
           <Link to="/privacy">Privacy and retention</Link>
         </section>

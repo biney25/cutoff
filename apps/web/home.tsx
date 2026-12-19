@@ -368,7 +368,7 @@ function Draft() {
           <h2 id="draft-title">One message. Before the cutoff.</h2>
           <p>
             Edit and copy the draft, then send it in your original booking channel. Cutoff never sends, tracks
-            live flights, or rebooks automatically.
+            live flights or trains, or rebooks automatically.
           </p>
           <Actions />
         </div>

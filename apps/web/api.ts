@@ -1,5 +1,6 @@
 import { VERSION, type Snapshot } from '../../packages/domain/types'
 import type { Capabilities, DraftInput, Proposal, Speech } from '../../packages/contracts/assist'
+import { HOSTED, HOSTED_MESSAGE } from './hosted'
 
 export class ApiError extends Error {
   constructor(
@@ -29,6 +30,8 @@ type Opt = {
   known?: number
 }
 async function request<T>(path: string, opts: Opt = {}): Promise<T> {
+  // The static hosted demo has no API. Fail clearly instead of fetching the page shell.
+  if (HOSTED) throw new ApiError(HOSTED_MESSAGE, 0, 'hosted')
   const { method = 'GET', body, rev, op, signal, assist } = opts
   if (method !== 'GET' && !guard) await session()
   const headers = new Headers()

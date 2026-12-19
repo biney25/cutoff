@@ -5,7 +5,7 @@ import { Page, Title } from './ui'
 const help = [
   [
     'How do I check a delay?',
-    'Add a new landing time, the date and the city time zone. Paste the short lines about pickup changes, latest arrival or notice. Keep names, phone numbers and codes out. In this event build use fictional examples only. You can enter everything yourself.',
+    'Add a new arrival time for your flight or train, the date and the city time zone. Paste the short lines about pickup changes, latest arrival or notice. Keep names, phone numbers and codes out. In this event build use fictional examples only. You can enter everything yourself.',
   ],
   [
     'What makes a deadline checked?',
@@ -21,11 +21,11 @@ const help = [
   ],
   [
     'How are other bookings calculated?',
-    'Use the total minutes from landing for each booking. Include exits and transfers. If a hotel depends on a ride that might fail, keep its timing conditional until you have another plan. Check-in opening time alone gives no latest arrival.',
+    'Use the total minutes from arrival for each booking. Include exits and transfers. If a hotel depends on a ride that might fail, keep its timing conditional until you have another plan. Check-in opening time alone gives no latest arrival.',
   ],
   [
     'Does Cutoff change my booking?',
-    'No. Copying only puts your draft on your clipboard. Use the contact channel in your original confirmation. A traveler can report a request and track a reply. Provider approval, fare, refund and availability remain unknown. If the window passes, ask the provider about options.',
+    'No. Copying only puts your draft on your clipboard. Open in WhatsApp or Open in email starts a message in your own app, and you choose the recipient and press send. Use the contact channel in your original confirmation. A traveler can report a request and track a reply. Provider approval, fare, refund and availability remain unknown. If the window passes, ask the provider about options.',
   ],
   [
     'Who is responsible when we share?',
@@ -50,8 +50,8 @@ const privacy = [
     'This event build is for fictional examples. Keep names, booking references, IDs, locations that identify you, payment and contact details out of the form. Automated filters can miss them. A personal check lives in this tab’s memory. Reloading or closing it loses unsaved work. The example uses fixed data.',
   ],
   [
-    'Text and voice with Meta',
-    'Only an explicit Muse action sends the selected text or audio to the Cutoff service and Meta Model API. Speech is limited to 20 seconds. Check the transcript before a separate interpretation step. No saved trip history is forwarded. Cutoff does not log transcripts, prompts or messages. Meta’s policies apply to its processing. Disabling Muse prevents future requests and cannot recall earlier ones.',
+    'Text and voice assistance',
+    'Only an explicit assistance action sends the selected text or audio to the Cutoff service and then to one model provider. Whoever runs Cutoff chooses Amazon Bedrock (Amazon Nova, in the Asia Pacific Mumbai Region) or the Meta Model API for text. Voice always uses Meta. Each button names the provider it sends to. Speech is limited to 20 seconds. Check the transcript before a separate interpretation step. No saved trip history is forwarded. Cutoff does not log transcripts, prompts or messages. The provider’s own policies apply to its processing. Turning assistance off prevents future requests and cannot recall earlier ones.',
   ],
   [
     'Saving and sharing',
@@ -67,7 +67,7 @@ const privacy = [
   ],
   [
     'What the service keeps out',
-    'No email inbox, GPS, flight feed, document upload, payment or booking connection is used. The service keeps short-lived counters for request limits. Deadlines are based on the terms you confirm and cannot guarantee a provider’s response.',
+    'No email inbox, GPS, flight or train feed, document upload, payment or booking connection is used. If whoever runs this copy connects Amazon Verified Permissions, the read-only access check on practice trips also sends account and trip IDs and the trip’s access state to their AWS account, never names, terms or messages. The service keeps short-lived counters for request limits. Deadlines are based on the terms you confirm and cannot guarantee a provider’s response.',
   ],
 ]
 export function InfoPage({ policy = false }: { policy?: boolean }) {

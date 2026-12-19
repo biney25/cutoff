@@ -67,6 +67,15 @@ for (const width of [390, 1440])
     await click(page, 'Prepare message')
     await expect(page.getByLabel('Message', { exact: true })).toHaveValue(/19:20.*18:00/)
     await page.getByLabel('Message', { exact: true }).fill('Can you confirm the change?')
+    const share = page.getByRole('group', { name: 'Open this draft in another app' })
+    await expect(share.getByRole('link', { name: 'Open in WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.me/?text=Can%20you%20confirm%20the%20change%3F',
+    )
+    await expect(share.getByRole('link', { name: 'Open in email' })).toHaveAttribute(
+      'href',
+      /^mailto:\?subject=Delayed%20arrival%3A%20.+&body=Can%20you%20confirm%20the%20change%3F$/,
+    )
     await snap(page, 'message', width === 390)
     await page.goBack()
     await expect(page.getByRole('dialog', { name: 'Discard your draft?' })).toBeVisible()

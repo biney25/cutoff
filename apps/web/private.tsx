@@ -113,7 +113,7 @@ export function TripList() {
                 {x.shared && <UsersRound size={20} />}
               </div>
               <h2>{x.title}</h2>
-              <p>Landing · {dateTime(x.arrival)}</p>
+              <p>Arrival · {dateTime(x.arrival)}</p>
               <div className="trip-next">
                 <span>
                   {x.next || 'Add a booking'} {x.cutoff && (x.inclusive ? 'by ' : 'before ') + x.cutoff.time}

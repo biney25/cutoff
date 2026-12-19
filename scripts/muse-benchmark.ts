@@ -1,12 +1,23 @@
 // Explicit, paid, synthetic-only benchmark. Never run by CI or npm test.
+//   node --import tsx scripts/muse-benchmark.ts --live                     Meta (CUTOFF_META_FILE)
+//   AWS_REGION=ap-south-1 node --import tsx scripts/muse-benchmark.ts --live --bedrock
 import { randomUUID } from 'node:crypto'
 import { cases } from '../tests/cases'
 import { draft } from '../apps/assist/muse'
-import { AssistError, effort, loadCredential, models } from '../apps/assist/provider'
+import { bedrockText } from '../apps/assist/bedrock'
+import { AssistError, effort, loadCredential, metaText, type TextProvider } from '../apps/assist/provider'
 if (!process.argv.includes('--live'))
-  throw Error('This benchmark requires --live and a funded Model API key.')
-const key = loadCredential()
-if (!key) throw Error('Configure the absolute private credential file first.')
+  throw Error('This benchmark requires --live and a funded Meta key or AWS credentials.')
+const onBedrock = process.argv.includes('--bedrock')
+let provider: TextProvider
+if (onBedrock) {
+  if (!process.env.AWS_REGION) throw Error('Set AWS_REGION, for example ap-south-1.')
+  provider = bedrockText()
+} else {
+  const key = loadCredential()
+  if (!key) throw Error('Configure the absolute private credential file first.')
+  provider = metaText(key)
+}
 const selected = process.argv.slice(2).filter((x) => !x.startsWith('--'))
 for (const [id, note, excerpts, expected] of cases) {
   if (selected.length && !selected.includes(id)) continue
@@ -16,7 +27,7 @@ for (const [id, note, excerpts, expected] of cases) {
     let mismatches: string[] = []
     let unsafe = false
     try {
-      const r = await draft(key, { turn: randomUUID(), task: 'setup', note, excerpts }, route)
+      const r = await draft(provider, { turn: randomUUID(), task: 'setup', note, excerpts }, route)
       const first = r.candidates.find((c) => c.ref === 0)?.hint
       const actual: Record<string, unknown> = {
         count: r.candidates.length,
@@ -41,8 +52,8 @@ for (const [id, note, excerpts, expected] of cases) {
     console.log(
       JSON.stringify({
         id,
-        model: models[route],
-        effort: effort[route],
+        model: provider.model(route),
+        effort: onBedrock ? 'n/a' : effort[route],
         ms: Math.round(performance.now() - start),
         issue,
         mismatches,
