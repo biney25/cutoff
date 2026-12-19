@@ -263,7 +263,7 @@ export function suggest(source: string): Hint {
 export function splitInput(raw: string) {
   const chunks = clean(raw)
     .split(
-      /\n+|(?<=[.!?])\s+(?=(?:(?:my|the|fixed|private|airport|a) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity|flight|train|walk)\b)|(?:,|;)\s*(?:but\s+)?(?=(?:(?:my|the|fixed|private|airport) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity)\b)/i,
+      /\n+|(?<=[.!?])\s+(?=(?:(?:my|the|fixed|private|airport|railway|station|a) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity|flight|train|walk)\b)|(?:,|;)\s*(?:but\s+)?(?=(?:(?:my|the|fixed|private|airport|railway|station) )*(?:taxi|pick[ -]?up|cab|transfer|hotel|tour|hostel|shuttle|activity)\b)/i,
     )
     .map(clean)
     .filter(Boolean)

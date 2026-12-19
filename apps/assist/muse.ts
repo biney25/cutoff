@@ -119,15 +119,9 @@ export async function draft(
       literal(input.note.toLowerCase(), data.city.toLowerCase()) && safeText(data.city)
         ? data.city
         : local.place
-    const timeLiteral = clocks(input.note).some((c) => c.time === data.time)
-    const speech =
-      /\b(?:morning|evening|afternoon|night|shaam|subah|raat|sham|pm|am)\b|शाम|सुबह|रात|दोपहर/i.test(
-        input.note,
-      )
-    const time =
-      /^([01]\d|2[0-3]):[0-5]\d$/.test(data.time) && (timeLiteral || speech || local.time === data.time)
-        ? data.time
-        : ''
+    // A clock elsewhere in the note may be superseded. A word like “evening”
+    // cannot verify a model-supplied minute. Leave disagreements for the traveler.
+    const time = local.time === data.time ? data.time : ''
     result.arrival = {
       time,
       place,

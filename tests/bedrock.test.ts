@@ -108,3 +108,21 @@ test('every assistance label names the provider that receives the text', () => {
   assert.equal(modelLabel('amazon.nova-2-lite-v1:0'), 'Amazon Nova 2 Lite')
   assert.equal(modelLabel('muse-spark-1.3'), 'Muse spark-1.3')
 })
+
+test('an arrival must agree with the latest unambiguous time in the update', async () => {
+  for (const [note, time, expected] of [
+    ['Landing in Delhi at 7:30 pm on 22 Dec 2026.', '21:40', ''],
+    ['My flight lands in Delhi this evening.', '21:40', ''],
+    ['Now landing in Delhi at 19:30 instead of 17:15.', '17:15', ''],
+    ['I land at 7:30 pm rather than 5:15.', '05:15', ''],
+    ['I arrive at 19:30 or 20:30.', '19:30', ''],
+    ['I land in Delhi at 7:30 pm instead of 5:15.', '19:30', '19:30'],
+    ['Delhi mein shaam saat baje land karunga.', '19:00', '19:00'],
+    ['My train reaches Delhi at 19:00.', '19:00', '19:00'],
+  ]) {
+    const provider = bedrockText(fake({ time, city: 'Delhi', bookings: [] }).send)
+    const result = await draft(provider, { turn: randomUUID(), task: 'estimate', note, excerpts: [] })
+    assert.equal(result.arrival.time, expected, note)
+    if (!expected) assert.equal(result.clarify, 'time', note)
+  }
+})
