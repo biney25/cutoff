@@ -2,6 +2,10 @@
 
 Start the service with the [local setup](../README.md#run-it-locally). Use synthetic details only. The app works without a provider key.
 
+## Hosted demo, nothing to install
+
+Open the [hosted demo](https://AMPLIFY_URL) on AWS Amplify Hosting. Steps 1 to 6 below work there exactly as on a local install, without an account. Accounts, private trips and AI assistance say _Available in the local version_ and link to the setup steps.
+
 ## One traveler, no account
 
 1. Open [the example](http://localhost:4173/sample). The clock is fixed at 16:48 IST on 19 December 2026. Read the pickup clause beside the decision. On a phone, open **Why this decision?**
@@ -57,9 +61,9 @@ This needs your own AWS account. Create an IAM user with the `AmazonVerifiedPerm
 
 ## Optional assisted review
 
-Only use a funded private test key and fictional data. **Draft with Muse** explicitly transmits the update and selected excerpts. For a spoken estimate, stop recording, choose whether to send the clip and correct the words before using them. Try “seven” without am or pm. Confirm the intended time yourself.
+Only use funded private credentials and fictional data. With `CUTOFF_TEXT_PROVIDER=bedrock`, text goes to Amazon Nova 2 Lite on Bedrock and the buttons say **Draft with Nova · sends to Amazon Bedrock**. Otherwise they say **Draft with Muse · sends to Meta**. Either button explicitly transmits the update and selected excerpts. Voice always uses Meta. For a spoken estimate, stop recording, choose whether to send the clip and correct the words before using them. Try “seven” without am or pm. Confirm the intended time yourself.
 
-To test conflicting terms, keep these sentences together in one booking. Use **Edit details** if needed. Choose **What differs?** only if you want the two relevant lines compared by Meta.
+To test conflicting terms, keep these sentences together in one booking. Use **Edit details** if needed. Choose **What differs?** only if you want the two relevant lines compared by the named provider.
 
 ```text
 Fixed pickup by 18:00. Request a pickup change before 17:00. Request a pickup change before 16:55.

@@ -9,10 +9,10 @@ import { transaction, type Db } from './db'
 import { Problem, slow } from './errors'
 
 const issues = {
-  unavailable: 'Muse is unavailable. Continue by typing or enter the times yourself.',
-  timeout: 'Muse took too long. Your draft is intact. Check the times manually.',
-  busy: 'Muse is busy. You can keep working in the form.',
-  rejected: 'Meta couldn’t process this request. Review the text or enter details yourself.',
+  unavailable: 'Assistance is unavailable. Continue by typing or enter the times yourself.',
+  timeout: 'Assistance took too long. Your draft is intact. Check the times manually.',
+  busy: 'Assistance is busy. You can keep working in the form.',
+  rejected: 'The model provider couldn’t process this request. Review the text or enter details yourself.',
   invalid: 'We couldn’t verify this suggestion. Check the original words.',
   quiet: 'We couldn’t hear speech. Try a quieter place or type instead.',
   unsupported: 'Use a short microphone recording, up to 20 seconds.',
@@ -32,28 +32,51 @@ export function assistance(api: Router, db: Db, clock: () => number, enabled: bo
   const jobs = new Map<string, Job>()
   // Use a separate process so the model adapter receives no database config, session
   // cookies, membership keys or arbitrary URLs from its parent.
+  const bedrock = process.env.CUTOFF_TEXT_PROVIDER === 'bedrock'
+  // Bedrock credentials come from the standard AWS variables or the shared config files.
+  const aws = bedrock
+    ? [
+        'AWS_REGION',
+        'AWS_DEFAULT_REGION',
+        'AWS_ACCESS_KEY_ID',
+        'AWS_SECRET_ACCESS_KEY',
+        'AWS_SESSION_TOKEN',
+        'AWS_PROFILE',
+        'AWS_CONFIG_FILE',
+        'AWS_SHARED_CREDENTIALS_FILE',
+        'HOME',
+        'USERPROFILE',
+        'CUTOFF_TEXT_PROVIDER',
+        'CUTOFF_BEDROCK_MODEL',
+      ]
+    : []
+  const env = Object.fromEntries(
+    ['PATH', 'SystemRoot', 'TEMP', 'TMP', 'CUTOFF_META_FILE', ...aws]
+      .map((name) => [name, process.env[name]])
+      .filter(([, value]) => value !== undefined),
+  )
   const proc =
-    enabled && process.env.CUTOFF_META_FILE
+    enabled && (process.env.CUTOFF_META_FILE || bedrock)
       ? fork(new URL('../assist/worker.ts', import.meta.url), [], {
           execArgv: ['--import', 'tsx'],
           serialization: 'advanced',
           silent: true,
-          env: {
-            PATH: process.env.PATH,
-            SystemRoot: process.env.SystemRoot,
-            TEMP: process.env.TEMP,
-            TMP: process.env.TMP,
-            CUTOFF_META_FILE: process.env.CUTOFF_META_FILE,
-          },
+          env,
         })
       : undefined
-  proc?.on('message', (message: { ready?: boolean; id?: string; error?: Issue; result?: unknown }) => {
-    if (message.ready)
+  type Ready = { ready?: boolean; text?: 'meta' | 'bedrock' | null; voice?: 'meta' | null }
+  proc?.on('message', (message: Ready & { id?: string; error?: Issue; result?: unknown }) => {
+    if (message.ready) {
+      const text = message.text ?? null
+      const voice = message.voice ?? null
       capabilities = {
-        text: process.env.CUTOFF_TEXT !== 'off',
-        voice: process.env.CUTOFF_VOICE !== 'off',
-        contrast: process.env.CUTOFF_WONDER !== 'off',
+        text: !!text && process.env.CUTOFF_TEXT !== 'off',
+        voice: !!voice && process.env.CUTOFF_VOICE !== 'off',
+        contrast: !!text && process.env.CUTOFF_WONDER !== 'off',
+        textProvider: text,
+        voiceProvider: voice,
       }
+    }
     if (!message.id) return
     const job = jobs.get(message.id)
     if (!job) return

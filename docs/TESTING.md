@@ -20,9 +20,9 @@ A clean Windows installation passed type and lint checks, the production build, 
 
 ## Linux and continuous integration
 
-On 19 December 2026 the updated build ran on Linux x64 with Node 22 under a normal user account. Lint, the type check, the production build and all 26 Node tests passed, including the PostgreSQL and Cedar API tests and the Verified Permissions tests. [GitHub Actions](../.github/workflows/ci.yml) repeats those checks on every push.
+On 19 December 2026 the updated build ran on Linux x64 with Node 22 under a normal user account. Lint, the type check, the production build, the hosted build and all 30 Node tests passed, including the PostgreSQL and Cedar API tests, the Verified Permissions tests and the Bedrock tests. [GitHub Actions](../.github/workflows/ci.yml) repeats those checks on every push.
 
-The browser journeys ran against installed Chrome on a two-core machine. All 26 passed on the final build, including new checks that the WhatsApp and email links carry the edited draft. Earlier runs on the same machine occasionally timed out waiting for the account dialog, because Argon2 password hashing can take longer there than the 8-second UI limit. For that reason the browser job runs in CI only on request.
+The browser journeys ran against installed Chrome on a two-core machine. On the final build, 24 of 26 passed, including checks that the Delhi example makes no API requests and that the WhatsApp and email links carry the edited draft. The two failures timed out waiting for the account dialog after Argon2 password hashing, which can take longer on that machine than the 8-second UI limit. The unmodified original code failed the same two tests the same way there. A third test with the same step flickers on both: in alternating runs, the original failed 3 of 4 times and the updated build 1 of 4. An earlier full run of the updated build passed all 26. For this reason the browser job runs in CI only on request.
 
 ## Proofs and Verified Permissions
 
@@ -82,6 +82,12 @@ The recorded browser flow used a synthetic microphone with actual Meta calls. Sp
 
 A fresh browser profile was denied microphone permission. Typing remained available. In two controlled network tests the browser held an outgoing request while the traveler corrected the time, then held another beyond the client timeout. Both preserved the typed correction. These are induced delays, separate from the live provider timeouts above.
 
+## Hosted demo and Bedrock
+
+The hosted build (`VITE_HOSTED=1`) was served as plain static files with the security headers from [customHttp.yml](../customHttp.yml) and no server behind it. In Chrome, `/`, `/sample` and `/check` loaded with no console errors and no Content Security Policy violations. The full temporary check ran from typing the update to the draft: it found 19:00, showed _80 min late_ and filled the WhatsApp link. `/trips` showed _Available in the local version_. CI builds the hosted version on every push. The Amplify deployment itself needs the project's AWS account and is described in [AWS setup](AWS-SETUP.md).
+
+[The Bedrock tests](../tests/bedrock.test.ts) use a stand-in for Bedrock. They check that requests use the in-Region Nova 2 Lite model with one forced tool and temperature 0, that Bedrock errors map to the same codes as Meta, that a reply without the tool is rejected, and that a Bedrock suggestion passes the same source checks. A Nova answer with a landing time absent from the update is discarded. A run of the real server with Bedrock selected and AWS unreachable reported text on Bedrock, no voice, and a clean _Assistance is unavailable_ reply. The 24-case benchmark supports Bedrock with `--bedrock`. It has not yet been run against a live AWS account, so no Bedrock accuracy figure is claimed.
+
 ## Open questions
 
-No consenting-user comparison against reading raw confirmations has been completed. No time-saved, money-saved, human comprehension or production capacity claim follows from these results. The local build has no hosted identity, provider approval channel, cloud failover or verified third-party data deletion guarantee.
+No consenting-user comparison against reading raw confirmations has been completed. The [five-person protocol](USER-TEST.md) describes how to run one. No time-saved, money-saved, human comprehension or production capacity claim follows from these results. The local build has no hosted identity, provider approval channel, cloud failover or verified third-party data deletion guarantee.

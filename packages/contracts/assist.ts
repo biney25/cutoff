@@ -26,5 +26,19 @@ export type Proposal = {
   variant?: 'short' | 'original'
 }
 export type Speech = { text: string; model: string; elapsed: number }
-export type Capabilities = { text: boolean; voice: boolean; contrast: boolean }
-export const noAssist: Capabilities = { text: false, voice: false, contrast: false }
+// The providers tell the interface whose service receives the traveler's text or audio.
+export type Provider = 'meta' | 'bedrock'
+export type Capabilities = {
+  text: boolean
+  voice: boolean
+  contrast: boolean
+  textProvider: Provider | null
+  voiceProvider: 'meta' | null
+}
+export const noAssist: Capabilities = {
+  text: false,
+  voice: false,
+  contrast: false,
+  textProvider: null,
+  voiceProvider: null,
+}

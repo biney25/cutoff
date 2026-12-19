@@ -82,6 +82,19 @@ export async function complete(key: string, route: Route, system: string, input:
   }
 }
 
+// A text provider answers one structured request. Meta and Amazon Bedrock both fit this
+// shape, so the adapter in muse.ts applies the same checks whichever one answers.
+export type TextProvider = {
+  name: 'meta' | 'bedrock'
+  model: (route: Route) => string
+  complete: (route: Route, system: string, input: string, schema: object) => Promise<unknown>
+}
+export const metaText = (key: string): TextProvider => ({
+  name: 'meta',
+  model: (route) => models[route],
+  complete: (route, system, input, schema) => complete(key, route, system, input, schema),
+})
+
 // Browser capture emits canonical 44-byte PCM WAV headers without additional chunks.
 export function validateAudio(audio: Buffer) {
   const data = audio.byteLength - 44

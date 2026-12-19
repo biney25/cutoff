@@ -1,6 +1,6 @@
 # Cutoff · The deadline before the delay
 
-**[Watch the demo video (under 3 minutes)](https://www.youtube.com/watch?v=VIDEO_ID)**
+**[Try the hosted demo](https://AMPLIFY_URL)** (no sign-up) · **[Watch the demo video (under 3 minutes)](https://www.youtube.com/watch?v=VIDEO_ID)**
 
 **132 minutes until landing. 12 minutes to act.** At 16:48 in Delhi, winter fog moves a traveler’s expected landing to 19:00. Their fixed ride is at 18:00. Buried in the confirmation is a more urgent line.
 
@@ -26,6 +26,10 @@ In a saved trip, a companion accepts responsibility for 17:00. A correction move
 
 ## Where AWS fits
 
+Judges can try the guest experience on **AWS Amplify Hosting** without installing anything: the Delhi example and the temporary check run fully in the browser from a public link.
+
+Text assistance can run on **Amazon Bedrock**. Amazon Nova 2 Lite in the Mumbai Region reads the delay update and the booking terms. It must answer in a fixed JSON shape, and Cutoff then checks every suggestion against the traveler's own words, exactly as it does for Meta. A suggested landing time that does not appear in the update is discarded. Each button names the provider that receives the text.
+
 The Node service runs **AWS open-source Cedar 4.16.0** locally. It evaluates permissions using the signed-in account, current membership, task version, timing and acknowledgment. In a controlled two-session test, PostgreSQL rejected the old trip version with HTTP 409. On the current version, Cedar denied the report with HTTP 403. Neither attempt changed the trip. After the companion accepted 16:55, a single report committed. The owner reloaded and read that same revision. Provider status stayed unknown.
 
 ![Current-version report refusal and the separate read-only Cedar check](screens/refusal.webp)
@@ -43,9 +47,10 @@ We also fixed a parsing bug found in review. An update like “landing at 7:30 p
 ## AI tools we used
 
 - **OpenAI Codex** for implementation, design integration, debugging, testing, documentation, demo scripting and editing.
-- **Claude** (Anthropic) for code review, the “instead of” parsing fix, train arrival support, the WhatsApp and email buttons, the Cedar Analysis proofs, the Amazon Verified Permissions adapter and setup script, their tests, the CI workflow, LICENSE, SECURITY.md and these submission updates.
+- **Claude** (Anthropic) for code review, the “instead of” parsing fix, train arrival support, the WhatsApp and email buttons, the Cedar Analysis proofs, the Amazon Verified Permissions adapter and setup script, the Amazon Bedrock provider, the hosted Amplify build, their tests, the CI workflow, LICENSE, SECURITY.md and these submission updates.
 - **OpenAI image generation** for the original travel objects.
 - **Dot** for developing the landing concept with the team.
+- **Amazon Bedrock** (Amazon Nova 2 Lite) at runtime for text, only when the operator chooses it and a traveler opts in. It proposes values under the same checks as Meta.
 - **Meta Model API** at runtime, only when a traveler opts in: Muse Voice Transcribe 1.0, Ember 1.1, Spark 1.3 and Wonder 1.0. They propose values. They never confirm terms, grant access or save a trip.
 - **eSpeak NG** for synthetic voice test fixtures and **Kokoro-82M** for the demo video narration.
 

@@ -21,6 +21,7 @@
     "check": "npm run lint && npm run build && npm test && npm run test:e2e"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "3.1194.0",
     "@aws-sdk/client-verifiedpermissions": "3.1193.0",
     "@cedar-policy/cedar-wasm": "4.16.0",
     "@js-temporal/polyfill": "0.5.1",

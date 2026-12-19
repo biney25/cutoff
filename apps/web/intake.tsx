@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Mic, PenLine, Sparkles, ArrowRight, ShieldCheck, FileText, X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { blank, useApp, type Piece } from './context'
+import { assistLabels, modelLabel } from './assist-info'
 import {
   Back,
   Button,
@@ -79,6 +80,7 @@ export function Intake() {
     enabled: !museOff,
   })
   const enabled = service.data?.text && !museOff
+  const ai = assistLabels(service.data)
   const dirty = useDirty(!!(text || snippets.some(Boolean)), () => setGuest(blank()))
   const parts =
     speech || more
@@ -125,7 +127,7 @@ export function Intake() {
       suggestion: proposed,
       manual,
       explanation: proposal
-        ? `${proposal.model.replace('muse-', 'Muse ')} · review the suggested details`
+        ? `${modelLabel(proposal.model)} · review the suggested details`
         : manual
           ? 'Enter the details that matter.'
           : 'Local suggestions · check every field',
@@ -257,7 +259,7 @@ export function Intake() {
         {parts.leftover.length > 0 && (
           <Notice tone="warn">
             {parts.leftover.length} extra or long excerpt(s) will stay in this tab for review. They won’t be
-            sent to Meta.
+            sent to {ai.provider}.
           </Notice>
         )}
         {error && <Notice tone="error">{error}</Notice>}
@@ -275,7 +277,7 @@ export function Intake() {
               <div className="actions">
                 <Button busy={reading && 'Reading…'} disabled={!content || !safe || !okLength} onClick={ask}>
                   <Sparkles size={18} />
-                  Draft with Muse · sends to Meta
+                  Draft with {ai.name} · sends to {ai.provider}
                 </Button>
                 <Button
                   variant="secondary"
@@ -290,8 +292,8 @@ export function Intake() {
                 </Button>
               </div>
               <p className="hint">
-                Muse receives only your update and up to three excerpts. Suggestions need your review. Typing
-                alone sends nothing.
+                {ai.name} receives only your update and up to three excerpts. Suggestions need your review.
+                Typing alone sends nothing.
               </p>
             </>
           ) : (
@@ -301,10 +303,10 @@ export function Intake() {
               </Button>
               <p className="hint">
                 {museOff
-                  ? 'Muse is off on this device.'
+                  ? 'Assistance is off on this device.'
                   : service.isLoading
-                    ? 'Checking whether Muse is available…'
-                    : 'Muse is unavailable. Manual entry works without it.'}
+                    ? 'Checking whether assistance is available…'
+                    : 'Assistance is unavailable. Manual entry works without it.'}
               </p>
             </>
           )}
@@ -327,7 +329,7 @@ export function Intake() {
               setMuseOff(!v)
             }}
           >
-            Offer Muse assistance on this device
+            Offer AI assistance on this device
           </Choice>
         </div>
         <div className="spread">

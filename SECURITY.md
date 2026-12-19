@@ -18,4 +18,4 @@ Open a GitHub issue that describes the affected area in general terms, without e
 
 ## Out of scope
 
-There is no hosted service, cloud identity, production backup or real booking integration. The app calls AWS only when `CUTOFF_AVP_STORE` is set, and only for the read-only access check. Anyone with enough access to the host computer may be able to read the local database files.
+There is no hosted server, cloud identity, production backup or real booking integration. The hosted demo on AWS Amplify is a static build that makes no API calls. The app calls AWS only for two optional features: Amazon Bedrock text assistance when `CUTOFF_TEXT_PROVIDER=bedrock`, which sends only the text a traveler chooses to submit, and the read-only access check when `CUTOFF_AVP_STORE` is set. Anyone with enough access to the host computer may be able to read the local database files.

@@ -16,6 +16,7 @@ import {
 } from './ui'
 import { bookingPath, useSpace } from './workspace'
 import { useApp, type Piece } from './context'
+import { useAssist } from './assist-info'
 import {
   type Category,
   type Doing,
@@ -204,6 +205,7 @@ export function BookingForm({
 }) {
   const { t, current, plan, goto, mode, change, pending, fresh, waiting } = useSpace()
   const { museOff } = useApp()
+  const { labels: ai } = useAssist(mode !== 'sample')
   const existing = plan.bookings.find((b) => b.id === current)
   const was = useRef(t?.rev)
   const [f, set] = useState<Form>(() =>
@@ -369,12 +371,12 @@ export function BookingForm({
       if (c.signal.aborted || latest) return
       if (compare) {
         diff(r.differences)
-        answer('Muse Wonder compared these two clauses. Verify which clause controls.')
+        answer(`${ai.name} compared these two clauses. Verify which clause controls.`)
         return
       }
       if (r.candidates.length === 1 && r.candidates[0].start === 0 && r.candidates[0].end === source.length) {
         sourceChanged(source, r.candidates[0].hint, r.model)
-        answer('Muse suggestions are ready. Check them against the original words.')
+        answer(`${ai.name} suggestions are ready. Check them against the original words.`)
       } else answer('Keep one booking per excerpt. Review the fields yourself.')
     } catch (e) {
       if (!c.signal.aborted) answer(message(e))
@@ -604,8 +606,8 @@ export function BookingForm({
                 <Button variant="text" busy={!!ctrl && 'Checking…'} onClick={() => assist(conflict)}>
                   <Sparkles size={16} />
                   {conflict
-                    ? 'What differs? · sends both clauses to Meta'
-                    : 'Review with Muse · sends excerpt to Meta'}
+                    ? `What differs? · sends both clauses to ${ai.provider}`
+                    : `Review with ${ai.name} · sends excerpt to ${ai.provider}`}
                 </Button>
                 {ctrl && (
                   <Button

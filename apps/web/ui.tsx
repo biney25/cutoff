@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import { TravelArt, type TravelItem } from './travel-art'
+import { LOCAL_GUIDE } from './hosted'
 import { choices, local, shortDate, type Moment, type Wall } from '../../packages/domain/time'
 import { ApiError, message, Uncertain, commit, reconcile, type Pending, type Update } from './api'
 
@@ -349,13 +350,25 @@ export function Unavailable({
   retry?: () => void
 }) {
   const unavailable = error instanceof ApiError && error.status === 404
+  const hosted = error instanceof ApiError && error.code === 'hosted'
   return (
     <Page narrow>
       <Title art="map" kicker="Cutoff" sub={error ? message(error) : 'This address doesn’t lead to a page.'}>
-        {unavailable ? 'Trip unavailable' : error ? 'Unable to load this page' : 'Page not found'}
+        {hosted
+          ? 'Available in the local version'
+          : unavailable
+            ? 'Trip unavailable'
+            : error
+              ? 'Unable to load this page'
+              : 'Page not found'}
       </Title>
       <div className="actions">
-        {retry && !unavailable && <Button onClick={retry}>Try again</Button>}
+        {hosted && (
+          <a className="btn primary" href={LOCAL_GUIDE} target="_blank" rel="noopener noreferrer">
+            How to run it locally
+          </a>
+        )}
+        {retry && !unavailable && !hosted && <Button onClick={retry}>Try again</Button>}
         <Link to={privatePage ? '/trips' : '/'} className="btn secondary">
           {privatePage ? 'My trips' : 'Home'}
         </Link>

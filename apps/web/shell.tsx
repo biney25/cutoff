@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { useApp } from './context'
+import { HOSTED, LOCAL_GUIDE } from './hosted'
 import './story.css'
 
 export function Start({ primary = false }: { primary?: boolean }) {
@@ -76,17 +77,24 @@ export function SiteHeader() {
             {username && !home && <NavLink to="/trips">Trips</NavLink>}
             <NavLink to="/help">Help</NavLink>
           </div>
-          <NavLink
-            className="story-login"
-            to={account}
-            onClick={() => {
-              changeMenu(null)
-              if (!username) setReturn('/trips')
-            }}
-          >
-            {username ? (home ? 'Trips' : 'Account') : 'Sign in'}
-            <SymbolIcon name="north_east" />
-          </NavLink>
+          {HOSTED ? (
+            <a className="story-login" href={LOCAL_GUIDE} target="_blank" rel="noopener noreferrer">
+              Run locally
+              <SymbolIcon name="north_east" />
+            </a>
+          ) : (
+            <NavLink
+              className="story-login"
+              to={account}
+              onClick={() => {
+                changeMenu(null)
+                if (!username) setReturn('/trips')
+              }}
+            >
+              {username ? (home ? 'Trips' : 'Account') : 'Sign in'}
+              <SymbolIcon name="north_east" />
+            </NavLink>
+          )}
           {!home && (
             <button
               className="nav-toggle"
@@ -115,7 +123,11 @@ export function SiteFooter() {
             <strong>Cutoff</strong>
           </Link>
           <span>
-            {home ? 'Fictional Delhi example (19 Dec, 16:48 IST)' : 'Fictional examples only · Local edition'}
+            {home
+              ? 'Fictional Delhi example (19 Dec, 16:48 IST)'
+              : HOSTED
+                ? 'Fictional examples only · Hosted demo, guest features only'
+                : 'Fictional examples only · Local edition'}
           </span>
         </div>
         <nav aria-label="More">

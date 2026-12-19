@@ -64,6 +64,7 @@ import { allowedOutcomes } from '../../packages/domain/work'
 import { dateTime, describe, local, remaining, shortDate, type Moment } from '../../packages/domain/time'
 import { command, get, message, muse } from './api'
 import { useApp } from './context'
+import { useAssist } from './assist-info'
 
 const groupName: Record<Group, string> = {
   timed: 'Act soon',
@@ -924,6 +925,7 @@ export function MessageEditor() {
     origin.current.phase !== d.obligation?.phase ||
     !canCompose(d, !!t?.shared, role)
   const example = mode === 'sample'
+  const { labels: ai } = useAssist(!example)
   const draftGuard = useDirty(text !== origin.current.template && !stale && !example, undefined, {
     title: 'Discard your draft?',
     description: 'Edits to this message aren’t saved.',
@@ -1003,7 +1005,7 @@ export function MessageEditor() {
                       ? shorter
                         ? 'Full version'
                         : 'Shorter version'
-                      : 'Make shorter · sends instruction only to Meta'}
+                      : `Make shorter · sends instruction only to ${ai.provider}`}
                   </Button>
                 )}
                 {!example && (

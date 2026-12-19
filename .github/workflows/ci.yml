@@ -30,6 +30,9 @@ jobs:
       - run: npm run build
       # Domain and input rules, then PostgreSQL + Cedar against a fresh embedded database.
       - run: npm test
+      # The static guest build that AWS Amplify Hosting serves. See docs/HOSTING.md.
+      - name: Hosted demo build
+        run: VITE_HOSTED=1 npm run build
 
   proofs:
     name: Cedar Analysis proofs

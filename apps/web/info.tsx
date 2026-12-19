@@ -50,8 +50,8 @@ const privacy = [
     'This event build is for fictional examples. Keep names, booking references, IDs, locations that identify you, payment and contact details out of the form. Automated filters can miss them. A personal check lives in this tab’s memory. Reloading or closing it loses unsaved work. The example uses fixed data.',
   ],
   [
-    'Text and voice with Meta',
-    'Only an explicit Muse action sends the selected text or audio to the Cutoff service and Meta Model API. Speech is limited to 20 seconds. Check the transcript before a separate interpretation step. No saved trip history is forwarded. Cutoff does not log transcripts, prompts or messages. Meta’s policies apply to its processing. Disabling Muse prevents future requests and cannot recall earlier ones.',
+    'Text and voice assistance',
+    'Only an explicit assistance action sends the selected text or audio to the Cutoff service and then to one model provider. Whoever runs Cutoff chooses Amazon Bedrock (Amazon Nova, in the Asia Pacific Mumbai Region) or the Meta Model API for text. Voice always uses Meta. Each button names the provider it sends to. Speech is limited to 20 seconds. Check the transcript before a separate interpretation step. No saved trip history is forwarded. Cutoff does not log transcripts, prompts or messages. The provider’s own policies apply to its processing. Turning assistance off prevents future requests and cannot recall earlier ones.',
   ],
   [
     'Saving and sharing',
