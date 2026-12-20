@@ -1,40 +1,63 @@
 # Cutoff
 
+[![Delhi in the fog. A flight at 19:00, a pickup at 18:00 and a deadline at 17:00.](docs/figures/departure.png)](https://cutoff.amplify.app/)
+
+**[Try the Delhi example](https://cutoff.amplify.app/sample) · [Check a booking](https://cutoff.amplify.app/check) · [Try the handoff](https://cutoff.amplify.app/sample?handoff=1) · [Read the build story](docs/BUILD-STORY.md)**
+
 [![CI](https://github.com/biney25/cutoff/actions/workflows/ci.yml/badge.svg)](https://github.com/biney25/cutoff/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**132 minutes until landing. 12 minutes to act.** When winter fog delays a flight or train, the deadline that matters is often the one for changing your next booking, and it comes before you arrive. Cutoff finds that deadline in your booking terms, shows the exact clause it came from and drafts the message to send.
+**132 minutes until landing. 12 minutes to act.** It’s 16:48 in Delhi. Fog delays your flight until 19:00. Your cab is booked for 18:00. Halfway down the confirmation is the line that changes what you do next.
 
-**[Try the hosted demo](https://cutoff.amplify.app/)** · [Delhi example](https://cutoff.amplify.app/sample) · [Start a new check](https://cutoff.amplify.app/check)
+> Request a pickup change before 17:00.
 
-![The Delhi example shows the 17:00 request deadline alongside the original wording and the 19:20 ready time.](docs/screens/sample.webp)
+Cutoff helps travelers with delayed flights and trains find the first booking deadline they can still meet. It shows the wording behind the decision and prepares a message they can edit. The traveler chooses whether to send it.
+
+## Try it in a minute
+
+1. **[Open Delhi](https://cutoff.amplify.app/sample).** Allow 20 minutes to leave the terminal. You’ll be ready at 19:20, **80 minutes late**. The first action is to request a change before 17:00. Open **Why this decision?** to check the clause.
+2. **Choose Follows flight.** The same arrival now calls for a question. Where and when should you meet the driver? The original pickup time alone no longer proves you’ll miss the ride.
+3. **[Check a different trip](https://cutoff.amplify.app/check).** Choose **Fill example**, edit the arrival and select **Find times on this device**. Confirm the times and exit allowance, then choose **Use this booking → Prepare message**. WhatsApp and email open drafts. Cutoff sends nothing.
+
+![Two different answers for the same flight and the draft from a separate guest check](docs/figures/mobile.png)
+
+No account or AWS key is needed. Use fictional details. Refreshing clears a temporary check. For a train example and the hotel and tour cases, follow the [walkthrough](docs/REVIEW.md).
 
 ## Try the handoff without signing in
 
-Choose **Try the handoff** in the Delhi example. The app loads the AWS open-source Cedar engine on demand.
+Dev agreed to handle the pickup before 17:00. At 16:51, Mira corrects the deadline to 16:55. Four minutes remain. Does Dev’s earlier promise still count?
 
-1. Dev has accepted 17:00. Change Mira’s pickup cutoff to **16:55**. Four minutes remain on the practice clock.
-2. Open **How Cedar decided**. Dev can read the trip. Neither traveler can log the request against the previous acceptance.
-3. **Accept 16:55 as Dev**. Dev can log one practice request. The driver’s response remains unknown.
+**[Run the handoff](https://cutoff.amplify.app/sample?handoff=1)** and choose **16:55 → How Cedar decided**. Dev can read the new terms but cannot report. Choose **Accept 16:55 as Dev**, then **Log a practice request**. A second report is blocked. The provider’s response remains unknown.
 
-![The updated booking clause and the companion’s access decision](docs/screens/handoff.png)
+![Cedar denies the report, allows it after acceptance, then denies another report](docs/figures/cedar.png)
 
-The people and clock are fictional. Your browser evaluates the actual policies. For independent accounts and persistence, use the [two-profile walkthrough](docs/REVIEW.md#two-people-one-correction).
+The people and clock are fictional. The browser evaluates the actual policies. In the [two-profile local test](docs/TESTING.md#what-happened-at-the-write-boundary), a stale write returned **409**, a current write without fresh acceptance returned **403**, and the owner saw one report after Dev accepted again.
 
 ## Where AWS fits
 
-- **AWS Amplify** serves the public Delhi example and temporary check. Both work without sign-up.
-- **Cedar** decides who may act on a private trip. **Cedar Analysis** checks the policies locally. The **Amazon Verified Permissions** adapter supports a separate practice comparison.
-- **Amazon Bedrock** is an optional text adapter for the local app. We tested its request format and validation with simulated responses. The hosted demo uses on-device rules.
+![The public guest build, private local service and shared policy checks](docs/figures/architecture.png)
 
-[Short write-up](docs/SUBMISSION.md) · [AWS setup](docs/AWS-SETUP.md) · [Review walkthrough](docs/REVIEW.md) · [Test results](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Credits and AI disclosure](THIRD_PARTY_NOTICES.md)
+| Component | What it does | Inspect it |
+| --- | --- | --- |
+| AWS Amplify Hosting | Serves the static React guest app with direct links to the sample and editable check. | [Live site](https://cutoff.amplify.app/) · [Hosted build](scripts/hosted-pages.ts) |
+| AWS open-source Cedar | Evaluates fictional handoffs in a WebAssembly worker. The private Node service checks real sessions before a PostgreSQL write. | [Worker](apps/web/cedar-practice.worker.ts) · [Policies](apps/api/access.cedar) |
+| Cedar Analysis and cvc5 | Check policy properties across 14 request shapes. Removing the revision guard produces a counterexample. | [Proof code](tools/cedar-proofs/src/main.rs) · [242 checks, zero failures](https://github.com/biney25/cutoff/actions/runs/50615901340/job/156182522029) |
+
+The optional Verified Permissions comparison was tested through local policy conversion. Bedrock tests used simulated responses. Neither service powers the public demo. See [AWS setup](docs/AWS-SETUP.md) for those boundaries.
 
 ## Why it matters
 
-On 23 December 2025, the Delhi rail division reported [over 50 trains delayed by as much as six hours](https://www.newsonair.gov.in/dense-fog-disrupts-flight-and-train-operations-in-delhi-ncr-region). [Flights across northern India were also disrupted](https://www.business-standard.com/amp/india-news/180-flights-cancelled-due-to-fog-in-north-india-125123000942_1.html). A traveler can still act on a booking even when the delay itself is out of their hands.
+On 23 December 2025, the Delhi rail division reported [over 50 trains delayed by as much as six hours](https://www.newsonair.gov.in/dense-fog-disrupts-flight-and-train-operations-in-delhi-ncr-region). A week earlier, Delhi airport saw [over 800 delays in a day](https://amp.scroll.in/latest/1089333/delhi-over-200-flights-delayed-amid-smog-airport-says-disruptions-may-persist). We focused on the part of a delay a traveler can still change.
 
-Each delay can break the ride, hotel or tour booked after it. Cutoff works for late flights and late trains, and the draft opens in WhatsApp or email with one tap. You can do that without signing up. If someone else takes the task, both travelers can see the deadline they accepted and whether it changed.
+In our [small phone exercise](docs/USER-TEST.md), **1 of 5** named the 17:00 deadline from the confirmation alone and **5 of 5** with Cutoff. Median time rose from **42 to 74 seconds**. Everyone read the same case first, and the app task included typing and checking details. We added an editable example and support for both 7 PM and 19:00. We haven’t retested those changes.
 
-In the [five-person phone check](docs/USER-TEST.md), 1 of 5 named the deadline from the confirmation alone and 5 of 5 with Cutoff. Median time was 42 seconds for reading and 74 for using the app. Everyone saw the same case twice, and the second task included entering and confirming the details.
+## Find your way through the repo
+
+| Question | Start here |
+| --- | --- |
+| What did we build for Winter Hacks? | [Short write-up](docs/SUBMISSION.md) · [Build story](docs/BUILD-STORY.md) · [AI tools and credits](THIRD_PARTY_NOTICES.md) |
+| How does it decide what comes first? | [Evidence](packages/domain/evidence.ts) · [Time](packages/domain/time.ts) · [Ranking](packages/domain/decide.ts) |
+| How does a shared trip stay consistent? | [Architecture](docs/ARCHITECTURE.md) · [Access facts](packages/domain/access.ts) · [Transactions](apps/api/trips.ts) |
+| How do I reproduce the results? | [Review guide](docs/REVIEW.md) · [Measurements](docs/TESTING.md) · [Figures and sources](docs/figures/README.md) |
 
 ## Run it locally
 
