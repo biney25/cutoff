@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { TravelArt, type TravelItem } from './travel-art'
 import { LOCAL_GUIDE } from './hosted'
+import { clocks } from '../../packages/domain/evidence'
 import { choices, local, shortDate, type Moment, type Wall } from '../../packages/domain/time'
 import { ApiError, message, Uncertain, commit, reconcile, type Pending, type Update } from './api'
 
@@ -496,10 +497,16 @@ export function TimeFields({
           value={value.time}
           onChange={(e) => put({ time: e.target.value })}
           onBlur={() => {
-            const digits = value.time.match(/^(\d{1,2}):?(\d\d)$/)
+            const raw = value.time.trim()
+            const time = clocks(raw).find((c) => c.raw === raw)
+            if (time) {
+              if (value.time !== time.time) put({ time: time.time })
+              return
+            }
+            const digits = raw.match(/^(\d{1,2}):?(\d\d)$/)
             if (digits) put({ time: digits[1].padStart(2, '0') + ':' + digits[2] })
           }}
-          maxLength={5}
+          maxLength={12}
         />
         {showZone && (
           <TextField

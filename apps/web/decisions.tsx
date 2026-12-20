@@ -978,6 +978,19 @@ export function MessageEditor() {
                   ? 'This is a fictional draft. Try the shorter version or copy it to see how it works.'
                   : 'Edit before copying. Leave out names, contact details and booking codes.'}
               </p>
+              {!example && b.type === 'transfer' && (
+                <p className="hint">
+                  Use the change contact listed in the booking. If none is named, ask in the original booking
+                  channel.
+                  {b.rule && /\bwait(?:ing)?\b/i.test(b.source) && (
+                    <>
+                      {' '}
+                      This check uses the {b.rule.at.time} cutoff. Ask whether waiting time also extends the
+                      change window.
+                    </>
+                  )}
+                </p>
+              )}
               <Field label="Message">
                 <textarea
                   rows={6}

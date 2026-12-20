@@ -207,3 +207,43 @@ test('an unavailable Cedar asset leaves practice paused until retry', async ({ p
   await click(page, 'Try again')
   await expect(page.getByText('Cedar allows reporting')).toBeVisible({ timeout: 20000 })
 })
+
+test('the editable example uses a future date and accepts 12-hour time without changing the cutoff', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(base + '/check')
+  await snap(page, 'editable-guest', true)
+  await click(page, 'Fill example')
+  const source = page.getByRole('textbox', { name: 'Arrival or booking terms' })
+  await expect(source).toBeFocused()
+  const example = await source.inputValue()
+  await expect(button(page, 'Fill example')).toHaveCount(0)
+  await source.fill(example + ' Waiting time up to 15 minutes is included.')
+  await click(page, 'Find times on this device')
+  const arrival = page.getByLabel('Arrival · 24 h')
+  await expect(arrival).toHaveValue('19:00')
+  const date = await page.getByLabel('Date', { exact: true }).inputValue()
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())
+  expect(date > today).toBe(true)
+  for (const [input, expected] of [
+    ['7:30 pm', '19:30'],
+    ['12 am', '00:00'],
+    ['12 pm', '12:00'],
+    ['1900', '19:00'],
+    ['7 PM', '19:00'],
+  ]) {
+    await arrival.fill(input)
+    await arrival.press('Tab')
+    await expect(arrival).toHaveValue(expected)
+  }
+  await click(page, 'Confirm arrival')
+  await page.getByRole('checkbox', { name: /checked this requirement/ }).check()
+  await click(page, '20 min')
+  await page.getByRole('checkbox', { name: /checked the action/ }).check()
+  await click(page, 'Use this booking')
+  await has(page, '80 min late')
+  await click(page, 'Prepare message')
+  await has(page, 'original booking channel')
+  await has(page, 'This check uses the 17:00 cutoff.')
+})
