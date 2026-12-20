@@ -182,3 +182,21 @@ test('profile isolation, corrected terms, Cedar denial, new acceptance and one r
     await Promise.all([o, f, x].map((page) => page.context().close()))
   }
 })
+
+test('practice runs the shipped policy without calling a private endpoint', async ({ page }) => {
+  const api: string[] = []
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname.startsWith('/v1/')) api.push(req.method())
+  })
+  await page.goto('/sample?handoff=1')
+  await expect(page.getByText('Cedar allows reporting')).toBeVisible({ timeout: 20000 })
+  await click(page, '16:55')
+  await has(page, 'Cedar blocks reporting')
+  await click(page, 'Accept 16:55 as Dev')
+  await has(page, 'Cedar allows reporting')
+  await click(page, 'Log a practice request')
+  await has(page, 'Request logged once.')
+  await link(page, 'Delhi example').last().click()
+  await has(page, '12 minutes left')
+  expect(api).toEqual([])
+})

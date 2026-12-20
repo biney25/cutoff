@@ -1,5 +1,5 @@
 import { HOSTED } from './hosted'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
@@ -26,6 +26,8 @@ import { Decisions, MessageEditor } from './decisions'
 import { BookingForm, BookingList } from './booking'
 import { Compare } from './compare'
 import { Intake, ArrivalForm } from './intake'
+
+const Handoff = lazy(() => import('./handoff'))
 
 export function Example() {
   const { username, setReturn, setGuest } = useApp()
@@ -55,6 +57,7 @@ export function Example() {
     independent(true)
     goto('decisions', undefined, true)
   }
+  if (new URLSearchParams(loc.search).get('handoff') === '1') return <Handoff />
   const detail = view === 'detail'
   return (
     <WorkspaceContext.Provider value={context}>
@@ -82,10 +85,17 @@ export function Example() {
               Example only · No sign-in or saved changes
             </p>
           </div>
-          <Button variant="text" onClick={reset} aria-label="Reset example">
-            <RotateCcw size={16} />
-            Reset<span>example</span>
-          </Button>
+          <div className="actions example-actions">
+            {view === 'decisions' && (
+              <Link className="btn secondary" to="/sample?handoff=1">
+                <UsersRound size={16} /> Try the handoff
+              </Link>
+            )}
+            <Button variant="text" onClick={reset} aria-label="Reset example">
+              <RotateCcw size={16} />
+              Reset<span>example</span>
+            </Button>
+          </div>
         </div>
         {view === 'compare' ? (
           <Compare

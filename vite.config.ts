@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  server: { host: '127.0.0.1', fs: { allow: ['apps/web', 'packages', 'node_modules'] } },
+  server: {
+    host: '127.0.0.1',
+    fs: {
+      allow: ['apps/web', 'apps/api/access.cedar', 'apps/api/access.cedarschema', 'packages', 'node_modules'],
+    },
+  },
   define: mode === 'hosted' ? { 'import.meta.env.VITE_HOSTED': JSON.stringify('1') } : {},
 }))

@@ -6,18 +6,29 @@ import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import type { Server } from 'node:http'
 import { resolve } from 'node:path'
-import { button, click, futureDate, has } from '../browser/flow'
+import { button, click, futureDate, has, snap } from '../browser/flow'
 
 let server: Server
 let base: string
+let failBinary = false
+let binaries = 0
 test.beforeAll(async () => {
   const app = express()
-  const csp = readFileSync('dist/customHttp.yml', 'utf8').match(
-    /Content-Security-Policy\s+value: "([^"]+)"/,
-  )?.[1]
-  if (!csp) throw Error('Missing CSP')
-  app.use((_req, res, next) => {
-    res.setHeader('Content-Security-Policy', csp)
+  const [csp, workerPolicy] = Array.from(
+    readFileSync('dist/customHttp.yml', 'utf8').matchAll(/Content-Security-Policy\s+value: "([^"]+)"/g),
+    (m) => m[1],
+  )
+  if (!csp || !workerPolicy || csp.includes('wasm-unsafe-eval')) throw Error('Missing or unscoped CSP')
+  app.use((req, res, next) => {
+    if (req.path.endsWith('.wasm')) {
+      binaries++
+      if (failBinary)
+        return res.set('Cache-Control', 'no-store').type('application/wasm').send(Buffer.alloc(0))
+    }
+    res.setHeader(
+      'Content-Security-Policy',
+      /^\/assets\/cedar-practice\.worker-[\w-]+\.js$/.test(req.path) ? workerPolicy : csp,
+    )
     next()
   })
   for (const route of ['/', '/sample', '/check', '/help', '/privacy', ...accounts]) {
@@ -53,7 +64,8 @@ test.beforeEach(async ({ page }) => {
     if (
       u.origin !== base ||
       u.pathname.startsWith('/v1/') ||
-      ['fetch', 'xhr'].includes(route.request().resourceType())
+      (['fetch', 'xhr'].includes(route.request().resourceType()) &&
+        !/^\/assets\/cedar_wasm_bg-[\w-]+\.wasm$/.test(u.pathname))
     ) {
       problems.push('unexpected request ' + u.pathname)
       return route.abort()
@@ -135,3 +147,63 @@ for (const width of [390, 1440]) {
     }
   })
 }
+
+for (const width of [320, 390, 810, 1440]) {
+  test(
+    'a signed-out companion can accept a changed rule and report only once at ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+      const before = binaries
+      await page.goto(base + '/sample')
+      await has(page, '12 minutes left')
+      expect(binaries).toEqual(before)
+      await snap(page, 'guest-sample')
+      await page.getByRole('link', { name: 'Try the handoff' }).click()
+      await expect(page.getByText('Cedar allows reporting')).toBeVisible({ timeout: 20000 })
+      expect(binaries).toBeGreaterThan(before)
+      await click(page, '16:55')
+      await has(page, '4 minutes left')
+      await has(page, 'Cedar blocks reporting')
+      await expect(button(page, 'Log a practice request')).toHaveCount(0)
+      await snap(page, 'handoff-corrected', width === 390)
+      await page.getByText('How Cedar decided').click()
+      await has(page, 'Cedar 4.16.0')
+      await has(page, 'Dev can read the trip')
+      await expect(page.locator('.handoff-proof dd')).toHaveText(['Allow', 'Deny', 'Deny'])
+      await snap(page, 'handoff-evidence', width === 1440)
+      await click(page, 'Accept 16:55 as Dev')
+      await expect(page.locator('.handoff-proof dd')).toHaveText(['Allow', 'Allow', 'Deny'])
+      await click(page, 'Log a practice request')
+      await has(page, 'Request logged once.')
+      await expect(button(page, 'Log a practice request')).toHaveCount(0)
+      await click(page, 'Reset handoff')
+      await has(page, '12 minutes left')
+      await click(page, '17:10')
+      await has(page, '19 minutes left')
+      await expect(button(page, 'Accept 17:10 as Dev')).toBeEnabled()
+      await click(page, '17:00')
+      await has(page, 'The original time is back')
+      await expect(button(page, 'Accept 17:00 as Dev')).toBeEnabled()
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      ).toBeLessThanOrEqual(1)
+      await page.reload()
+      await expect(page.getByText('Cedar allows reporting')).toBeVisible({ timeout: 20000 })
+    },
+  )
+}
+
+test('an unavailable Cedar asset leaves practice paused until retry', async ({ page }) => {
+  // Simulate a truncated static WebAssembly download on this loopback server.
+  failBinary = true
+  try {
+    await page.goto(base + '/sample?handoff=1')
+    await expect(page.getByText(/access check couldn’t load/)).toBeVisible({ timeout: 16000 })
+    await expect(button(page, 'Log a practice request')).toHaveCount(0)
+    await expect(button(page, 'Reset handoff')).toBeDisabled()
+  } finally {
+    failBinary = false
+  }
+  await click(page, 'Try again')
+  await expect(page.getByText('Cedar allows reporting')).toBeVisible({ timeout: 20000 })
+})
