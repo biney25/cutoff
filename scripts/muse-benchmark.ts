@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto'
 import { cases } from '../tests/cases'
 import { draft } from '../apps/assist/muse'
-import { bedrockText } from '../apps/assist/bedrock'
+import { bedrockModel, bedrockText } from '../apps/assist/bedrock'
 import { AssistError, effort, loadCredential, metaText, type TextProvider } from '../apps/assist/provider'
 if (!process.argv.includes('--live'))
   throw Error('This benchmark requires --live and a funded Meta key or AWS credentials.')
@@ -12,7 +12,9 @@ const onBedrock = process.argv.includes('--bedrock')
 let provider: TextProvider
 if (onBedrock) {
   if (!process.env.AWS_REGION) throw Error('Set AWS_REGION, for example ap-south-1.')
-  provider = bedrockText()
+  const model = bedrockModel()
+  if (!model) throw Error('Select a supported CUTOFF_BEDROCK_MODEL for the configured region.')
+  provider = bedrockText(model)
 } else {
   const key = loadCredential()
   if (!key) throw Error('Configure the absolute private credential file first.')

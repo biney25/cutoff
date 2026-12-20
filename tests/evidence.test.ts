@@ -156,3 +156,19 @@ test('contrast compares the two change clauses, skipping pickup time and duplica
   assert.deepEqual(distinctRules([transfer, earlier, corrected].join(' ')), [earlier, corrected])
   assert.deepEqual(distinctRules('Fixed pickup by 18:00.'), [])
 })
+
+test('station pickup terms stay separate from a train arrival on the same line', () => {
+  const update = 'My train reaches Delhi at 19:00 on 22 Dec 2026'
+  for (const join of ['. ', ', ', '; ', '\n']) {
+    for (const pickup of ['Fixed station pickup', 'Railway station pickup', 'My station pickup']) {
+      const terms = pickup + ' by 18:00. Request a pickup change before 17:00.'
+      const result = splitInput(update + join + terms)
+      assert.equal(estimate(result.update).time, '19:00', join + terms)
+      assert.deepEqual(result.excerpts, [terms])
+      const hint = suggest(terms)
+      assert.equal(hint.label, 'Station pickup')
+      assert.equal(hint.requiredTime, '18:00')
+      assert.equal(hint.actionTime, '17:00')
+    }
+  }
+})

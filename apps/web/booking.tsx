@@ -15,7 +15,7 @@ import {
   whenEmpty,
 } from './ui'
 import { bookingPath, useSpace } from './workspace'
-import { useApp, type Piece } from './context'
+import type { Piece } from './context'
 import { useAssist } from './assist-info'
 import {
   type Category,
@@ -204,8 +204,7 @@ export function BookingForm({
   cancel?: () => void
 }) {
   const { t, current, plan, goto, mode, change, pending, fresh, waiting } = useSpace()
-  const { museOff } = useApp()
-  const { labels: ai } = useAssist(mode !== 'sample')
+  const { labels: ai, canText, canCompare } = useAssist(mode !== 'sample')
   const existing = plan.bookings.find((b) => b.id === current)
   const was = useRef(t?.rev)
   const [f, set] = useState<Form>(() =>
@@ -601,7 +600,7 @@ export function BookingForm({
               </Choice>
             )}
             {!safeText(f.source) && <Notice tone="error">{privacyHint}</Notice>}
-            {source && safeText(f.source) && !museOff && (
+            {source && safeText(f.source) && (conflict ? canCompare : canText) && (
               <div className="actions">
                 <Button variant="text" busy={!!ctrl && 'Checking…'} onClick={() => assist(conflict)}>
                   <Sparkles size={16} />

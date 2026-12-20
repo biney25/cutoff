@@ -7,7 +7,7 @@ import { MINUTE } from '../packages/domain/time'
 type Session = { browser: Browser; path: string; shared: boolean }
 async function run() {
   const started = performance.now()
-  const server = await harness(54867)
+  const server = await harness()
   const dbStart = Math.round(performance.now() - started)
   const sessions: Session[] = []
   try {

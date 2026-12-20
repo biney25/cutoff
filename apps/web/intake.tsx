@@ -1,10 +1,10 @@
+import { HOSTED } from './hosted'
 import { JourneyScene } from './travel-art'
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Mic, PenLine, Sparkles, ArrowRight, ShieldCheck, FileText, X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { blank, useApp, type Piece } from './context'
-import { assistLabels, modelLabel } from './assist-info'
+import { useAssist, modelLabel } from './assist-info'
 import {
   Back,
   Button,
@@ -19,7 +19,7 @@ import {
   useDirty,
 } from './ui'
 import { Speak } from './voice'
-import { capabilities, message, muse } from './api'
+import { message, muse } from './api'
 import {
   clean,
   estimate,
@@ -29,7 +29,7 @@ import {
   suggest,
   excerptLimit,
 } from '../../packages/domain/evidence'
-import { DELHI, local, resolve, type Wall } from '../../packages/domain/time'
+import { DAY, DELHI, local, resolve, shortDate, type Wall } from '../../packages/domain/time'
 import type { Proposal } from '../../packages/contracts/assist'
 
 export function proposals(excerpts: string[], p?: Proposal) {
@@ -61,6 +61,14 @@ export function proposals(excerpts: string[], p?: Proposal) {
 export function Intake() {
   const { guest, setGuest, museOff, setMuseOff } = useApp()
   const [text, setText] = useState(guest.input)
+  const [example] = useState(() => {
+    const tomorrow = shortDate(local(Date.now() + DAY, DELHI).date, true)
+    return (
+      'My flight lands in Delhi at 19:00 on ' +
+      tomorrow +
+      '.\nFixed pickup by 18:00. Request a pickup change before 17:00.'
+    )
+  })
   const [speaking, speak] = useState(guest.voice)
   const [speech, isSpeech] = useState(guest.fromSpeech)
   const [error, fail] = useState(''),
@@ -73,14 +81,8 @@ export function Intake() {
   const request = useRef<AbortController | null>(null)
   const loc = useLocation()
   const go = useNavigate()
-  const service = useQuery({
-    queryKey: ['assist'],
-    queryFn: ({ signal }) => capabilities(signal),
-    retry: false,
-    enabled: !museOff,
-  })
-  const enabled = service.data?.text && !museOff
-  const ai = assistLabels(service.data)
+  const service = useAssist()
+  const { canText: enabled, labels: ai } = service
   const dirty = useDirty(!!(text || snippets.some(Boolean)), () => setGuest(blank()))
   const parts =
     speech || more
@@ -188,19 +190,34 @@ export function Intake() {
               setText(e.target.value)
             }}
             maxLength={more || speech ? 500 : 2000}
-            placeholder="My flight lands in Delhi at 19:00 on 19 Dec 2026.&#10;Fixed pickup by 18:00. Request changes before 17:00."
+            placeholder={example}
           />
           <div className="composer-actions">
-            <Button
-              variant="text"
-              onClick={() => {
-                cancel()
-                speak(true)
-              }}
-            >
-              <Mic size={17} />
-              Speak instead
-            </Button>
+            {HOSTED && !text && !more && !speech && !snippets.some(Boolean) && (
+              <Button
+                variant="text"
+                onClick={() => {
+                  cancel()
+                  fail('')
+                  setText(example)
+                  input.current?.focus()
+                }}
+              >
+                <PenLine size={17} /> Fill example
+              </Button>
+            )}
+            {!HOSTED && (
+              <Button
+                variant="text"
+                onClick={() => {
+                  cancel()
+                  speak(true)
+                }}
+              >
+                <Mic size={17} />
+                Speak instead
+              </Button>
+            )}
             <Button
               variant="text"
               onClick={() => {
@@ -298,19 +315,30 @@ export function Intake() {
             </>
           ) : (
             <>
-              <Button disabled={!safe} onClick={() => next(undefined, true)}>
+              {content && (
+                <Button disabled={!safe || !okLength} onClick={() => next()}>
+                  Find times on this device <ArrowRight size={16} />
+                </Button>
+              )}
+              <Button
+                variant={content ? 'text' : 'primary'}
+                disabled={!safe}
+                onClick={() => next(undefined, true)}
+              >
                 Enter details <ArrowRight size={17} />
               </Button>
               <p className="hint">
-                {museOff
-                  ? 'Assistance is off on this device.'
-                  : service.isLoading
-                    ? 'Checking whether assistance is available…'
-                    : 'Assistance is unavailable. Manual entry works without it.'}
+                {HOSTED
+                  ? 'Edit the example or enter your own fictional details. This check stays in your browser.'
+                  : museOff
+                    ? 'Assistance is off on this device.'
+                    : service.isLoading
+                      ? 'Checking whether assistance is available…'
+                      : 'Assistance is unavailable. Manual entry works without it.'}
               </p>
             </>
           )}
-          {!!content && (
+          {enabled && content && (
             <Button
               variant="text"
               disabled={!safe || !okLength}
@@ -322,15 +350,17 @@ export function Intake() {
               Find times on this device <ArrowRight size={16} />
             </Button>
           )}
-          <Choice
-            checked={!museOff}
-            onChange={(v) => {
-              cancel()
-              setMuseOff(!v)
-            }}
-          >
-            Offer AI assistance on this device
-          </Choice>
+          {!HOSTED && (
+            <Choice
+              checked={!museOff}
+              onChange={(v) => {
+                cancel()
+                setMuseOff(!v)
+              }}
+            >
+              Offer AI assistance on this device
+            </Choice>
+          )}
         </div>
         <div className="spread">
           <p className="fine">
@@ -361,7 +391,7 @@ export function Intake() {
           <p>Your unsaved terms and estimates will be lost.</p>
         </Confirm>
       )}
-      {speaking && (
+      {!HOSTED && speaking && (
         <Speak
           close={() => {
             speak(false)
@@ -484,8 +514,8 @@ export function ArrivalForm() {
             )}
           </div>
           <p className="hint">
-            Confirm the full date and city time zone. A bare “IST” can mean different places. A past estimate
-            won’t move to tomorrow automatically.
+            You can type 7 PM or 19:00. Confirm the full date and city time zone. A past estimate won’t move
+            to tomorrow automatically.
           </p>
           <div className="actions">
             <Button onClick={() => exit()}>

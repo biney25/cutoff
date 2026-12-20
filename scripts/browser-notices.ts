@@ -4,6 +4,7 @@ import { join } from 'node:path'
 // Regenerate after changing web imports or npm dependencies. Include the full
 // license file even when only part of a package is bundled by Vite.
 const pending = [
+  '@cedar-policy/cedar-wasm',
   '@js-temporal/polyfill',
   '@tanstack/react-query',
   'lucide-react',
@@ -21,13 +22,25 @@ while (pending.length) {
   const notices = readdirSync(dir)
     .filter((s) => /^(?:LICENSE|COPYRIGHT|NOTICE)(?:\.\w+)?$/i.test(s))
     .sort()
-  if (!notices.length) throw Error('Check attribution for ' + name)
   const texts = notices.map((file) =>
     readFileSync(join(dir, file), 'utf8')
       .replace(/\r/g, '')
       .replace(/[ \t]+$/gm, '')
       .trim(),
   )
+  // The 4.16.0 web package names the license but omits its files. Use the
+  // upstream cedar-policy/cedar NOTICE and the bundled Apache license text.
+  if (name === '@cedar-policy/cedar-wasm' && pkg.license === 'Apache-2.0' && !texts.length) {
+    texts.push(
+      'Copyright Cedar Contributors',
+      'https://github.com/cedar-policy/cedar',
+      readFileSync('apps/web/public/story/Apache-2.0.txt', 'utf8')
+        .replace(/\r/g, '')
+        .replace(/[ \t]+$/gm, '')
+        .trim(),
+    )
+  }
+  if (!texts.length) throw Error('Check attribution for ' + name)
   records.set(
     name,
     [

@@ -9,6 +9,33 @@ export const atMinute = (minutesAfter1630: number) => minutesAfter1630 / 330
 const marks = [30, 65, 90, 300].map(atMinute)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
+// Map scroll distance to the existing animation cues. Give the text time to
+// settle without slowing the fades or changing how the linked artwork moves.
+const storyPacing = [
+  [0, 0],
+  [0.2, 0.246], // plane climbs
+  [0.26, 0.308], // +20 minutes fully visible
+  [0.36, 0.335],
+  [0.42, 0.404], // read the original arrival before the marker moves
+  [0.495, 0.417],
+  [0.615, 0.572], // read the delayed arrival
+  [0.71, 0.61],
+  [0.77, 0.679], // pickup deadline appears
+  [0.88, 0.834], // taxi stops, deadline stays visible
+  [1, 1],
+] as const
+
+function storyProgress(distance: number) {
+  for (let i = 1; i < storyPacing.length; i++) {
+    const [end, to] = storyPacing[i]
+    if (distance <= end) {
+      const [start, from] = storyPacing[i - 1]
+      return mix(from, to, ramp(distance, start, end))
+    }
+  }
+  return 1
+}
+
 // Keep scrolling native. This hook writes only presentation values. The two
 // endpoints are calculated independently by the same rules as the Delhi example.
 export function useStoryMotion(root: RefObject<HTMLDivElement | null>, setMarker: (s: Position) => void) {
@@ -131,7 +158,7 @@ export function useStoryMotion(root: RefObject<HTMLDivElement | null>, setMarker
       const viewport = window.innerHeight
       const start = track.getBoundingClientRect().top
       const available = track.offsetHeight - stage.offsetHeight
-      const p = pinned ? unit((headerHeight - start) / Math.max(1, available)) : 1
+      const p = pinned ? storyProgress((headerHeight - start) / Math.max(1, available)) : 1
       const shift = reduced ? 0 : unit((headerHeight - hero.getBoundingClientRect().top) / hero.offsetHeight)
       put(hero, 'depart', shift)
       put(hero, 'lift', smooth(ramp(shift, 0.035, 0.58)))

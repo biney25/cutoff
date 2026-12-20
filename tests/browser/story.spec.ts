@@ -57,10 +57,32 @@ for (const [w, h] of [
       await capture(selector.slice(1))
     }
     if (pinned === 'true') {
-      await seek(0.05)
-      await seek(0.32)
-      await seek(0.48)
+      const distance = await track.evaluate(
+        (node) => node.clientHeight - node.querySelector<HTMLElement>('.story-stage')!.clientHeight,
+      )
+      expect(distance).toBeGreaterThanOrEqual(5 * h)
+      const fullyVisible = async (selector: string) =>
+        expect(page.locator(selector)).toHaveCSS('opacity', '1')
+      for (const p of [0.05, 0.195]) {
+        await seek(p)
+        await fullyVisible('.story-flight')
+      }
+      for (const p of [0.265, 0.32, 0.355]) {
+        await seek(p)
+        await fullyVisible('.story-transfer')
+      }
+      for (const p of [0.425, 0.48]) {
+        await seek(p)
+        await fullyVisible('.story-axis')
+        await expect(button(page, 'Original (17:35)')).toHaveAttribute('aria-pressed', 'true')
+      }
       await seek(0.57)
+      await expect(page.locator('.story-axis')).toHaveAttribute('data-moving', 'true')
+      for (const p of [0.62, 0.705]) {
+        await seek(p)
+        await fullyVisible('.story-axis')
+        await expect(button(page, 'Delayed (19:20)')).toHaveAttribute('aria-pressed', 'true')
+      }
     } else {
       await view('.story-flight')
       await view('.story-axis')
@@ -69,8 +91,13 @@ for (const [w, h] of [
     await has(page, 'Ready outside at 17:35')
     await click(page, 'Delayed (19:20)')
     await has(page, 'Ready outside at 19:20')
-    if (pinned === 'true') await seek(0.9)
-    else await view('.story-deadline')
+    if (pinned === 'true') {
+      for (const p of [0.89, 0.985, 0.9]) {
+        await seek(p)
+        await expect(page.locator('.story-deadline')).toHaveCSS('opacity', '1')
+        await expect(button(page, /Show exact pickup lines/)).toBeInViewport()
+      }
+    } else await view('.story-deadline')
     await click(page, /Show exact pickup lines/)
     await expect(page.locator('#pickup-evidence')).toBeVisible()
     await capture('open')

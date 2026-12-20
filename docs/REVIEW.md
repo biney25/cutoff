@@ -1,30 +1,36 @@
 # Review Cutoff
 
-Start the service with the [local setup](../README.md#run-it-locally). Use synthetic details only. The app works without a provider key.
+Use fictional details only. The examples and private trip workflow work without a provider key. Start the [local service](../README.md#run-it-locally) for saved trips or two independent accounts.
 
 ## Hosted demo, nothing to install
 
-Open the [hosted demo](https://cutoff.amplify.app) on AWS Amplify. Steps 1 to 6 below work there exactly as on a local install, without an account. Accounts, private trips and AI assistance say _Available in the local version_ and link to the setup steps.
+Open the [hosted demo](https://cutoff.amplify.app/) for steps 1 to 6. The guest build supports on-device checks, comparison, evidence and editable drafts. Saving, private trips and AI assistance require a local installation.
 
 ## One traveler, no account
 
-1. Open [the example](http://localhost:4173/sample). The clock is fixed at 16:48 IST on 19 December 2026. Read the pickup clause beside the decision. On a phone, open **Why this decision?**
+1. Open the [hosted example](https://cutoff.amplify.app/sample) or [local example](http://localhost:4173/sample). Its clock is fixed at 16:48 IST on 19 December 2026. Read the pickup clause beside the decision. On a phone, open **Why this decision?**
 2. Switch to **Follows flight**. The old 18:00 time no longer proves a miss. Switch back, then choose **Compare arrival** and **20:45**. Expect 21:55 at the hotel, 25 minutes late. Clear the independent ride assumption and check how the recommendation changes. Cancel the preview.
 3. Open **Old Delhi tour**. A 09:00 start alone gives no change deadline. Open the sample message to see what to ask.
-4. Go to [Check my trip](http://localhost:4173/check). Paste the lines below, replacing the date with an upcoming one. This route uses real time.
+4. Go to the [guest check](https://cutoff.amplify.app/check) or [local check](http://localhost:4173/check). Choose **Fill example** in the hosted build to start with tomorrow’s date, or enter your own fictional terms. This route uses the real clock. Replace the date below with a future date.
 
 ```text
-I land in Delhi at 19:00 on 19 Dec 2026.
+I land in Delhi at 19:00 on 22 Dec 2026.
 Fixed pickup by 18:00. Request a pickup change before 17:00.
 ```
 
-To try a late train instead, replace the first line with `Train late by 4 hours. Reaching New Delhi at 19:00 on 19 Dec 2026.` and say the pickup is at the railway station. Cutoff reads the same arrival and labels the booking _Station pickup_.
+For the train version, use `My train reaches Delhi at 19:00 on 22 Dec 2026.` and `Fixed station pickup by 18:00. Request a pickup change before 17:00.` Use a future date. The expected label is _Station pickup_.
 
 5. Choose **Find times on this device**, check the date, 19:00 and Asia/Kolkata, then **Confirm arrival**. Compare the pickup line against the 18:00 requirement and check it. Allow 20 minutes for terminal exit. Check the 17:00 change rule separately. Choose **Use this booking**.
 6. Open **Prepare message** and edit the question. Copy it, or choose **Open in WhatsApp** or **Open in email**. Those open your own app with the edited text filled in, and you pick the recipient there. Cutoff sends nothing. The booking and provider status stay unchanged. Try Back with an unsaved edit, cancel the discard dialog and check that the edit remains.
-7. Save only if you want to. The reviewed fields stay in this tab for up to ten minutes through sign-in. An explicit save is still needed. Reloading loses the unsaved transfer.
+7. In the local version, save only if you want to. The reviewed fields stay in this tab for up to ten minutes during sign-in. Reloading clears the unsaved transfer.
 
 ![The manual and optional assisted paths on the same intake screen](screens/check.webp)
+
+## Guest handoff practice
+
+From the Delhi example choose **Try the handoff**, or open [local practice](http://localhost:4173/sample?handoff=1). Dev accepted 17:00. Change the deadline to **16:55**. Under **How Cedar decided**, expect Allow for reading and Deny for both reports. Accept as Dev. Dev now has permission to log a single practice request. Try resetting and changing 17:00 to 17:10 and back. Restoring the number does not restore the acceptance.
+
+The worker runs on-device over fictional facts. A reload starts again. Private trips still require the full service.
 
 ## Two people, one correction
 
@@ -53,15 +59,15 @@ The Cedar Analysis proofs need no account. Open the repository's **Actions** tab
 CVC5=/path/to/cvc5 npm run prove
 ```
 
-Expect 12 results and `0 failed`. The last line, _Removing the revision check … is caught_, shows the prover finds a real bug when one is introduced.
+Expect 12 result groups over 14 request shapes. The solver should detect the deliberately removed deadline revision guard. The final count on 19 December was `242 checks · 0 failed`.
 
 ## Optional Amazon Verified Permissions
 
-This needs your own AWS account. Create an IAM user with the `AmazonVerifiedPermissionsFullAccess` managed policy, put its access key in the terminal, then run `AWS_REGION=ap-south-1 npm run avp:setup` and start Cutoff with the printed `CUTOFF_AVP_STORE`. In steps 5 and 6 of the two-person walkthrough, **View access check** shows a second line from Amazon Verified Permissions. It should read _Deny · matches local Cedar_ before the new acceptance and _Allow · matches local Cedar_ after it. In the AWS console, the policy store in Asia Pacific (Mumbai) lists the same 14 rules in the `Cutoff` namespace.
+Run `npm run avp:setup` for a local preview of the 14 policies. No credentials are needed. If a managed policy store is already configured, the read-only practice access check also displays its decision. See [AWS setup](AWS-SETUP.md) for the optional cloud path.
 
 ## Optional assisted review
 
-Only use funded private credentials and fictional data. With `CUTOFF_TEXT_PROVIDER=bedrock`, text goes to Amazon Nova 2 Lite on Bedrock and the buttons say **Draft with Nova · sends to Amazon Bedrock**. Otherwise they say **Draft with Muse · sends to Meta**. Either button explicitly transmits the update and selected excerpts. Voice always uses Meta. For a spoken estimate, stop recording, choose whether to send the clip and correct the words before using them. Try “seven” without am or pm. Confirm the intended time yourself.
+Use fictional data. In the full local app, each enabled action identifies its provider. The optional Bedrock adapter needs a supported model chosen by the operator. Meta voice transcription requires a separate credential. Review the recording before choosing to send it, then check the words and confirm the time yourself.
 
 To test conflicting terms, keep these sentences together in one booking. Use **Edit details** if needed. Choose **What differs?** only if you want the two relevant lines compared by the named provider.
 
@@ -75,4 +81,4 @@ The comparison can point out the difference. Both proposed deadlines remain unco
 
 ## Cleanup
 
-If you set up Verified Permissions, delete its policy store and deactivate the access key afterwards. Use **People** to revoke an unused link or remove the companion. A removed companion loses access. In trip settings delete the owner's test trip, then remove each test account if desired. Clear any fictional invitation or copied text from the clipboard. Stop the local server with Ctrl+C.
+In the local app, use **People** to revoke an unused link or remove the companion. Clear copied fictional data and stop the local service with Ctrl+C. The guest demo needs no account cleanup.

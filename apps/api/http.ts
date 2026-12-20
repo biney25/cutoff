@@ -68,6 +68,16 @@ export async function http({ db, origin, clock = Date.now, live = false, dev = f
   app.use((req, res, next) => {
     res.set('Permissions-Policy', 'camera=(), geolocation=(), microphone=(self), payment=()')
     if (req.get('host') !== new URL(origin).host) return res.status(403).end()
+    // Only the dedicated practice worker needs WebAssembly. Keep the main page policy unchanged.
+    if (
+      /^\/assets\/cedar-practice\.worker-[\w-]+\.js$/.test(req.path) ||
+      (dev && req.path === '/cedar-practice.worker.ts')
+    ) {
+      res.set(
+        'Content-Security-Policy',
+        "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'",
+      )
+    }
     next()
   })
   const api = express.Router()

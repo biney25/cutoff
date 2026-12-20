@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process'
+import { devNull } from 'node:os'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -155,4 +157,37 @@ test('the preview stays optional and never throws when AWS is unreachable', asyn
   } finally {
     process.env = saved
   }
+})
+
+test('policy setup previews by default and never replaces an existing store', () => {
+  const run = (...flags: string[]) =>
+    spawnSync(process.execPath, ['--import', 'tsx', 'scripts/avp-setup.ts', ...flags], {
+      encoding: 'utf8',
+      timeout: 15000,
+      env: {
+        PATH: process.env.PATH,
+        SystemRoot: process.env.SystemRoot,
+        TEMP: process.env.TEMP,
+        TMP: process.env.TMP,
+        AWS_REGION: 'ap-south-1',
+        AWS_EC2_METADATA_DISABLED: 'true',
+        AWS_ENDPOINT_URL: 'http://127.0.0.1:9',
+        AWS_CONFIG_FILE: devNull,
+        AWS_SHARED_CREDENTIALS_FILE: devNull,
+        CUTOFF_AVP_STORE: 'PSEXAMPLE',
+      },
+    })
+  for (const flags of [[], ['--dry-run']]) {
+    const preview = run(...flags)
+    assert.equal(preview.status, 0, preview.stderr)
+    assert.match(preview.stdout, /14 policies in namespace Cutoff\. No AWS call was made\./)
+  }
+  for (const flags of [['--dryrun'], ['--dry-run', '--apply']]) {
+    const invalid = run(...flags)
+    assert.equal(invalid.status, 1)
+    assert.match(invalid.stderr, /No AWS call was made/)
+  }
+  const existing = run('--apply')
+  assert.equal(existing.status, 1)
+  assert.match(existing.stderr, /No policies were changed/)
 })

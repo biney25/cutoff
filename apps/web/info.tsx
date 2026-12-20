@@ -1,3 +1,4 @@
+import { HOSTED } from './hosted'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { Page, Title } from './ui'
@@ -82,6 +83,12 @@ export function InfoPage({ policy = false }: { policy?: boolean }) {
       >
         {policy ? 'Privacy' : 'Help'}
       </Title>
+      {HOSTED && (
+        <p className="hint">
+          This demo uses your device clock. Accounts, shared trips and AI assistance require the local
+          version. Opening WhatsApp or email passes the draft to that app. You choose whether to send it.
+        </p>
+      )}
       <div className="accordion">
         {(policy ? privacy : help).map(([title, body], i) => (
           <details key={title} open={i === 0}>

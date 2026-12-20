@@ -482,7 +482,9 @@
 }
 
 .story-track[data-pinned='true'] {
-  height: calc(300svh - var(--header-height) * 2);
+  /* One visible stage plus the native scroll distance for the four scenes. */
+  --story-scroll: clamp(3600px, 540svh, 6480px);
+  height: calc(100svh - var(--header-height) + var(--story-scroll));
 }
 [data-pinned='true'] .story-stage {
   position: sticky;
