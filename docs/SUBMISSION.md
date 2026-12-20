@@ -1,34 +1,30 @@
 # Cutoff · The deadline before the delay
 
-[Try Cutoff](https://cutoff.amplify.app/) · [Delhi example](https://cutoff.amplify.app/sample) · [Check a fictional trip](https://cutoff.amplify.app/check)
+**WinterSoldiers** · Tushar Aggarwal and Arush Giri · [AWS Winter Hacks](https://www.wemakedevs.org/aws/winter)
 
-**132 minutes until landing. 12 minutes to act.** At 16:48 in Delhi, fog pushes a flight to 19:00. The pickup is fixed at 18:00. One line in the confirmation matters before either of those times.
+[Try Delhi](https://cutoff.amplify.app/sample) · [Change the deadline](https://cutoff.amplify.app/sample?handoff=1) · [Check a fictional trip](https://cutoff.amplify.app/check) · [Read the build story](BUILD-STORY.md)
 
-> Request a pickup change before 17:00.
+## The problem
 
-Allow 20 minutes to get outside and the traveler is ready at 19:20, 80 minutes late. Cutoff puts the change request first, shows the exact clause and drafts a message the traveler can edit. No sign-up is needed. A train delay works the same way.
+At 16:48 in Delhi, fog pushes your flight to 19:00. The cab is booked for 18:00. The confirmation says “Request a pickup change before 17:00.” You have **132 minutes until landing and 12 minutes to act**.
 
-![The Delhi pickup decision and its source](screens/sample.webp)
+## What we built
 
-## When the answer changes
+Cutoff helps travelers facing winter flight and train delays decide whom to contact first. Confirm an arrival, the booking terms and the time needed to reach each stop. Cutoff ranks open requests by deadline, quotes the relevant clause and drafts an editable message. The traveler controls sending.
 
-If the ride follows the flight, Cutoff asks for the adjusted meeting time. It keeps a tour with no change terms unresolved. A hotel still fits only if a separate ride is available.
+In Delhi, 20 minutes to leave the terminal puts you at the cab at 19:20, **80 minutes late**. Switch to a ride that follows the flight and Cutoff asks for the adjusted pickup time. It leaves an unspecified tour deadline unresolved.
 
-The harder case involves two travelers. Dev accepts the 17:00 task. Mira corrects the deadline to 16:55. At 16:51, four minutes remain. Dev can read the update but needs to accept the correction before logging a request. Even restoring the original time creates a new revision.
+![The Delhi decision next to the wording that supports it](screens/sample.webp)
 
-![The updated clause and the companion’s access decision](screens/handoff.png)
+## Where AWS fits
 
-## What AWS does
+AWS Amplify Hosting serves the guest site. The browser loads AWS open-source Cedar on demand for a fictional handoff. Dev accepts 17:00. At 16:51, Mira changes the deadline to 16:55. Dev can read the trip, must accept again and can then log one request. The provider’s response stays unknown.
 
-**AWS Amplify** hosts the guest site. In this build, **Try the handoff** runs AWS open-source **Cedar** on the device with fictional data. The private version checks the same policies on the Node server before writing to PostgreSQL. In a [two-profile test](REVIEW.md#two-people-one-correction), an old update received HTTP 409. Reporting without fresh acceptance received HTTP 403. After accepting, the companion logged one report and the owner read it back.
-
-[Cedar Analysis](../tools/cedar-proofs/src/main.rs) checks the rules across 14 request shapes. Removing the revision guard produced a counterexample. [The proof run](https://github.com/biney25/cutoff/actions/runs/50505485134/job/155837961470) passed 242 checks. We tested the Verified Permissions conversion locally and the Bedrock adapter with simulated responses.
+The local Node.js service rechecks permissions for signed-in accounts before writing to PostgreSQL. [Cedar Analysis and cvc5](../tools/cedar-proofs/src/main.rs) check the policy across 14 request shapes. Removing the revision guard produced a counterexample. [The proof job](https://github.com/biney25/cutoff/actions/runs/50615901340/job/156182522029) completed 242 checks with zero failures. These results concern the policy within its schema. [API and browser tests](TESTING.md) cover the surrounding system.
 
 ## What we learned
 
-In the team’s [five-person phone exercise](USER-TEST.md), one traveler identified 17:00 unaided. All five identified it with Cutoff. Reading took a median of 42 seconds and using Cutoff took 74. Everyone read the same case first, and the second round included typing and checking fields. We added an editable example and support for entering 7 PM or 19:00. We haven’t repeated the exercise.
-
-Cutoff cannot track vehicles, send a message, promise a refund or confirm a booking. A traveler’s report records their own action.
+In a [small phone exercise](USER-TEST.md), one of five first-time users named the deadline unaided. All five did with Cutoff. Median time rose from 42 seconds to 74. Everyone read the same fictional booking first and the app task required data entry. Two people hesitated over time formats. We added an editable example and support for both 7 PM and 19:00. A follow-up test is still ahead.
 
 ## AI tools we used
 
@@ -38,7 +34,7 @@ Cutoff cannot track vehicles, send a message, promise a refund or confirm a book
 - **Dot**, for developing the landing concept with the team.
 - **Amazon Bedrock** integration with simulated responses in tests. The public demo runs without a model.
 - **Meta Model API** for opt-in runtime assistance with Muse Voice Transcribe 1.0, Ember 1.1, Spark 1.3 and Wonder 1.0. They propose values. They never confirm terms, grant access or save a trip.
-- **eSpeak NG** for synthetic voice test fixtures and **Kokoro-82M** for the demo video narration.
+- **eSpeak NG** for synthetic audio test fixtures. Tushar recorded the narration for the submission cut.
 
 Full credits and licenses are in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 

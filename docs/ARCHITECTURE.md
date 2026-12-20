@@ -2,6 +2,13 @@
 
 A traveler supplies an arrival and a short statement from a booking. A requirement says when they must arrive. A separate rule says what to do, under what condition and by when. Keeping those facts separate is how an 18:00 pickup can generate a 17:00 deadline.
 
+![Amplify, the guest browser, the local Node service and the shared Cedar rules](figures/architecture.png)
+
+[Try the guest handoff](https://cutoff.amplify.app/sample?handoff=1) · [Inspect the two-profile results](TESTING.md#what-happened-at-the-write-boundary)
+
+<details>
+<summary>Full data flow including the optional provider adapters</summary>
+
 ```mermaid
 flowchart LR
   E[Delhi example] --> R[Time and evidence rules]
@@ -23,6 +30,8 @@ flowchart LR
   N -.->|Optional read-only preview| V[Amazon Verified Permissions]
   A[Cedar Analysis proofs in CI] -.->|Proves properties of| C
 ```
+
+</details>
 
 The [practice worker](../apps/web/cedar-practice.worker.ts) loads Cedar only when a visitor opens the handoff. It accepts fixed practice moves and builds fictional access requests from [the same facts](../packages/domain/access.ts) as the server. It has no authority over a private trip. The local service derives real identities from its session and rechecks permission before each private write.
 
@@ -50,6 +59,8 @@ Account expiry, link validity and retention always use the service clock. A save
 - A separate ride is an explicit assumption for the hotel. A dependent transfer cannot silently clear the hotel.
 
 ## The authorization boundary
+
+![A deadline correction preserves read access and requires a new acceptance before reporting](figures/handoff.png)
 
 The service loads the [Cedar schema](../apps/api/access.cedarschema) and [policies](../apps/api/access.cedar) through the [official engine](https://github.com/cedar-policy/cedar/tree/main/cedar-wasm). A failed bundle validation prevents private operations. [The adapter](../apps/api/policy.ts) derives entities from the signed-in account and stored records. A client cannot supply its own role. [Cedar Analysis proofs](../tools/cedar-proofs/src/main.rs) check properties of these rules for every well-typed request. An optional [Verified Permissions adapter](../apps/api/avp.ts) sends the same request to a managed AWS policy store for the read-only access check only.
 

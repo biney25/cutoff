@@ -2,6 +2,8 @@
 
 This page holds the protocol and the results of one run on 19 December 2026. Report what happened, including results that do not favor Cutoff.
 
+![One of five participants named the deadline first, then five of five with Cutoff. Medians were 42 and 74 seconds.](figures/five-people.png)
+
 ## Setup
 
 - Five people who have not seen Cutoff. Record only a first name or initial, and get their consent to note timings.
