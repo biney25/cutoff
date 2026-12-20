@@ -1,6 +1,6 @@
 # Review Cutoff
 
-Start the service with the [local setup](../README.md#run-it-locally). Use synthetic details only. The app works without a provider key.
+Use fictional details only. The examples and private trip workflow work without a provider key. Start the [local service](../README.md#run-it-locally) for saved trips or two independent accounts.
 
 ## Hosted demo, nothing to install
 
@@ -11,7 +11,7 @@ Open the [hosted demo](https://cutoff.amplify.app/) for steps 1 to 6. The guest 
 1. Open the [hosted example](https://cutoff.amplify.app/sample) or [local example](http://localhost:4173/sample). Its clock is fixed at 16:48 IST on 19 December 2026. Read the pickup clause beside the decision. On a phone, open **Why this decision?**
 2. Switch to **Follows flight**. The old 18:00 time no longer proves a miss. Switch back, then choose **Compare arrival** and **20:45**. Expect 21:55 at the hotel, 25 minutes late. Clear the independent ride assumption and check how the recommendation changes. Cancel the preview.
 3. Open **Old Delhi tour**. A 09:00 start alone gives no change deadline. Open the sample message to see what to ask.
-4. Go to the [guest check](https://cutoff.amplify.app/check) or [local check](http://localhost:4173/check). Use a future date in the lines below. This route uses real time.
+4. Go to the [guest check](https://cutoff.amplify.app/check) or [local check](http://localhost:4173/check). Choose **Fill example** in the hosted build to start with tomorrow’s date, or enter your own fictional terms. This route uses the real clock. Replace the date below with a future date.
 
 ```text
 I land in Delhi at 19:00 on 22 Dec 2026.
@@ -25,6 +25,12 @@ For the train version, use `My train reaches Delhi at 19:00 on 22 Dec 2026.` and
 7. In the local version, save only if you want to. The reviewed fields stay in this tab for up to ten minutes during sign-in. Reloading clears the unsaved transfer.
 
 ![The manual and optional assisted paths on the same intake screen](screens/check.webp)
+
+## Guest handoff practice
+
+From the Delhi example choose **Try the handoff**, or open [local practice](http://localhost:4173/sample?handoff=1). Dev accepted 17:00. Change the deadline to **16:55**. Under **How Cedar decided**, expect Allow for reading and Deny for both reports. Accept as Dev. Dev now has permission to log a single practice request. Try resetting and changing 17:00 to 17:10 and back. Restoring the number does not restore the acceptance.
+
+The worker runs on-device over fictional facts. A reload starts again. Private trips still require the full service.
 
 ## Two people, one correction
 

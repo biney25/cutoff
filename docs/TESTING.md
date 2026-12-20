@@ -1,6 +1,12 @@
 # What we tested
 
-Measurements below are from synthetic runs on December 17 to 19, 2026. They describe this development machine and connection. Nobody was asked to share a real booking, and no airline, driver or hotel was contacted.
+The checks below used fictional bookings between December 17 and 20, 2026. They describe this development machine and connection. Nobody was asked to share a real booking, and no airline, driver or hotel was contacted.
+
+## 20 December release checks
+
+On Windows with Node 24.22.1 and Chrome, lint and both builds passed. We ran 37 Node tests, 27 full-app browser journeys and 10 [hosted checks](../tests/hosted/demo.spec.ts). The hosted tests load all 12 static routes, check a station pickup, exercise the deadline change at 320, 390, 810 and 1440 CSS pixels, interrupt the Cedar download and retry. The first accessibility scan found low contrast on the dark ticket. The corrected ticket passed the repeat scans at 390 and 1440 pixels.
+
+We also checked that 7 PM and 19:00 resolve to the same clock, and that waiting time does not move the checked deadline. These automated checks did not repeat the phone study. To run the static tests, use `npm run build:hosted` followed by `npm run test:hosted`. Run `npm run build` afterward to restore the full local build.
 
 ## Reproduce the main checks
 

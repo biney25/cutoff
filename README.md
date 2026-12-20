@@ -8,6 +8,18 @@
 
 ![The Delhi example shows the 17:00 request deadline alongside the original wording and the 19:20 ready time.](docs/screens/sample.webp)
 
+## Try the handoff without signing in
+
+Choose **Try the handoff** in the Delhi example. The app loads the AWS open-source Cedar engine on demand.
+
+1. Dev has accepted 17:00. Change Mira’s pickup cutoff to **16:55**. Four minutes remain on the practice clock.
+2. Open **How Cedar decided**. Dev can read the trip. Neither traveler can log the request against the previous acceptance.
+3. **Accept 16:55 as Dev**. Dev can log one practice request. The driver’s response remains unknown.
+
+![The updated booking clause and the companion’s access decision](docs/screens/handoff.png)
+
+The people and clock are fictional. Your browser evaluates the actual policies. For independent accounts and persistence, use the [two-profile walkthrough](docs/REVIEW.md#two-people-one-correction).
+
 ## Where AWS fits
 
 - **AWS Amplify** serves the public Delhi example and temporary check. Both work without sign-up.
@@ -18,9 +30,11 @@
 
 ## Why it matters
 
-North India's winter fog is predictable, and so is the damage. The DGCA treats [10 December to 10 February](https://www.business-standard.com/amp/india-news/180-flights-cancelled-due-to-fog-in-north-india-125123000942_1.html) as the official fog season for flights. On one Monday in December 2025, Delhi airport recorded [more than 800 delays and over 220 cancellations](https://scroll.in/latest/1089333/scroll_in). Trains fare worse: on one day the Delhi Division reported [more than 50 trains running up to six hours late](https://www.newsonair.gov.in/dense-fog-disrupts-flight-and-train-operations-in-delhi-ncr-region).
+On 23 December 2025, the Delhi rail division reported [over 50 trains delayed by as much as six hours](https://www.newsonair.gov.in/dense-fog-disrupts-flight-and-train-operations-in-delhi-ncr-region). [Flights across northern India were also disrupted](https://www.business-standard.com/amp/india-news/180-flights-cancelled-due-to-fog-in-north-india-125123000942_1.html). A traveler can still act on a booking even when the delay itself is out of their hands.
 
 Each delay can break the ride, hotel or tour booked after it. Cutoff works for late flights and late trains, and the draft opens in WhatsApp or email with one tap. You can do that without signing up. If someone else takes the task, both travelers can see the deadline they accepted and whether it changed.
+
+In the [five-person phone check](docs/USER-TEST.md), 1 of 5 named the deadline from the confirmation alone and 5 of 5 with Cutoff. Median time was 42 seconds for reading and 74 for using the app. Everyone saw the same case twice, and the second task included entering and confirming the details.
 
 ## Run it locally
 
@@ -37,6 +51,7 @@ npm start
 Open [localhost:4173](http://localhost:4173) after the service prints its address. The first start initializes PostgreSQL. The hostname matters for the origin check and secure cookies. Use a current browser, allow local cookies and keep the terminal running. Stop with Ctrl+C.
 
 - **[Delhi example](http://localhost:4173/sample)** uses a fixed practice clock. Switch to _Follows flight_, then try a 20:45 arrival. It makes no API requests on a direct load.
+- **[Handoff practice](http://localhost:4173/sample?handoff=1)** uses two fictional roles and the same Cedar policies as the server. It stores no trip and needs no credentials.
 - **[Check my trip](http://localhost:4173/check)** starts a temporary, editable check. Enter a fictional delay and short excerpts. Choose _Find times on this device_ or fill in the details yourself. Reloading clears the draft.
 - **[Private trips](http://localhost:4173/trips)** require a local account. Use two browser profiles on this computer for the owner and companion. The [walkthrough](docs/REVIEW.md) reproduces the changed deadline, the refusals and the single report.
 
@@ -54,7 +69,7 @@ See the [policies](apps/api/access.cedar), [schema](apps/api/access.cedarschema)
 
 ### Proven with Cedar Analysis
 
-The rules are also checked with **[Cedar Analysis](https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies)**, AWS's open-source symbolic compiler for Cedar, and the cvc5 solver. [The proofs](tools/cedar-proofs/src/main.rs) cover every request the schema allows and every possible trip state, not a sample. They show, among other things, that nothing is allowed on an expired trip, that only members can see a trip, and that a report needs the holder's acceptance of the current deadline, so an old acceptance can never authorize it. A mutation check removes the revision guard and confirms the prover catches it.
+The rules are also checked with **[Cedar Analysis](https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies)**, AWS's open-source symbolic compiler for Cedar, and the cvc5 solver. [The proofs](tools/cedar-proofs/src/main.rs) check nine policy properties, evaluation errors and action reachability across 14 request shapes. Removing the revision guard makes the solver find a counterexample. [See the run with 242 checks and zero failures](https://github.com/biney25/cutoff/actions/runs/50505485134/job/155837961470).
 
 ```sh
 CVC5=/path/to/cvc5 npm run prove

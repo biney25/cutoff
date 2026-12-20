@@ -4,7 +4,9 @@ A traveler supplies an arrival and a short statement from a booking. A requireme
 
 ```mermaid
 flowchart LR
-  E[Read-only example] --> R[Time and evidence rules]
+  E[Delhi example] --> R[Time and evidence rules]
+  E -->|Try the handoff| F[Fictional trip in a browser worker]
+  F --> BROWSER[Cedar WebAssembly]
   G[Temporary check] --> R
   G -->|Explicit opt-in only| W[Separate assist worker]
   W -->|Text, when configured| K[Amazon Bedrock]
@@ -21,6 +23,8 @@ flowchart LR
   N -.->|Optional read-only preview| V[Amazon Verified Permissions]
   A[Cedar Analysis proofs in CI] -.->|Proves properties of| C
 ```
+
+The [practice worker](../apps/web/cedar-practice.worker.ts) loads Cedar only when a visitor opens the handoff. It accepts fixed practice moves and builds fictional access requests from [the same facts](../packages/domain/access.ts) as the server. It has no authority over a private trip. The local service derives real identities from its session and rechecks permission before each private write.
 
 ## Where information lives
 
@@ -63,4 +67,4 @@ The [state transitions](../packages/domain/work.ts) distinguish a trip revision 
 
 The [database schema](../infra/001.sql) supports an owner and one companion. An account can belong to five trips. A temporary check can include three bookings. After saving, the owner can add more, up to eight per trip. Each trip retains up to 80 recent changes. A one-use invitation expires after 30 minutes. Trips expire after 30 days. Receipts expire after 24 hours. A startup and periodic sweep clears expired records. Logical expiry can precede physical removal.
 
-This version binds to loopback. The database runs on the same computer and includes a local migration account and limited runtime role. Anyone with sufficient access to the host may be able to read its files. No cloud identity, hosted server, production backup, real booking integration or third-party retention guarantee is claimed. The app calls AWS only for two optional features: Bedrock text assistance when `CUTOFF_TEXT_PROVIDER=bedrock`, and the Verified Permissions preview when `CUTOFF_AVP_STORE` is set. The [hosted demo](AWS-SETUP.md#1-hosted-guest-demo-on-aws-amplify-hosting) is the static guest build with no server: it makes no API calls at all.
+This version binds to loopback. The database runs on the same computer and includes a local migration account and limited runtime role. Anyone with sufficient access to the host may be able to read its files. No cloud identity, hosted server, production backup, real booking integration or third-party retention guarantee is claimed. The app calls AWS only for two optional features: Bedrock text assistance when `CUTOFF_TEXT_PROVIDER=bedrock`, and the Verified Permissions preview when `CUTOFF_AVP_STORE` is set. The [hosted demo](AWS-SETUP.md#1-hosted-guest-demo-on-aws-amplify) is the static guest build with no server: it makes no API calls at all.

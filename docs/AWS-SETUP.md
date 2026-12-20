@@ -23,6 +23,10 @@ Verify [the sample](https://cutoff.amplify.app/sample) and [the temporary check]
 
 If you run the full app in this folder afterward, restore its build with `npm run build` before `npm start`.
 
+**Update an existing app**
+
+Open the app’s [Deployments view](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-your-app-deployments.html) and check the environment, source and URL before creating a deployment. For a manual site, select the tested prebuilt ZIP with its build step off. Keep the previous deployment available. For a connected repository, verify the branch and use its normal deployment path. Confirm the public app includes **Try the handoff**, lets you accept a corrected time and shows **Fill example** on the temporary check. A successful Git push alone does not confirm deployment.
+
 **Connect a repository**
 
 The newer AWS Amplify reads [amplify.jsonc](../amplify.jsonc) and the older Amplify Hosting reads [amplify.yml](../amplify.yml). Both run `npm run build:hosted`.
