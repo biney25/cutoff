@@ -58,7 +58,7 @@ for (const [w, h] of [
     }
     if (pinned === 'true') {
       const distance = await track.evaluate(
-        (node) => node.offsetHeight - node.querySelector<HTMLElement>('.story-stage')!.offsetHeight,
+        (node) => node.clientHeight - node.querySelector<HTMLElement>('.story-stage')!.clientHeight,
       )
       expect(distance).toBeGreaterThanOrEqual(5 * h)
       const fullyVisible = async (selector: string) =>
