@@ -2,6 +2,8 @@
 
 **WinterSoldiers** · Tushar Aggarwal and Arush Giri · [AWS Winter Hacks](https://www.wemakedevs.org/aws/winter)
 
+**[Watch the 2:53 demo](https://youtu.be/Rb98Is0mjCw) · [Read the AWS Builder Center article](https://builder.aws.com/content/3NkKy5HPhhW9uY6zbHNuUdjWZoW/our-flight-was-132-minutes-away-we-had-12-minutes-to-act)**
+
 [Try Delhi](https://cutoff.amplify.app/sample) · [Change the deadline](https://cutoff.amplify.app/sample?handoff=1) · [Check a fictional trip](https://cutoff.amplify.app/check) · [Read the build story](BUILD-STORY.md)
 
 ## The problem

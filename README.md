@@ -2,7 +2,9 @@
 
 [![Delhi in the fog. A flight at 19:00, a pickup at 18:00 and a deadline at 17:00.](docs/figures/departure.png)](https://cutoff.amplify.app/)
 
-**[Try the Delhi example](https://cutoff.amplify.app/sample) · [Check a booking](https://cutoff.amplify.app/check) · [Try the handoff](https://cutoff.amplify.app/sample?handoff=1) · [Read the build story](docs/BUILD-STORY.md)**
+**[Watch the 2:53 demo](https://youtu.be/Rb98Is0mjCw) · [Read the AWS Builder Center article](https://builder.aws.com/content/3NkKy5HPhhW9uY6zbHNuUdjWZoW/our-flight-was-132-minutes-away-we-had-12-minutes-to-act)**
+
+[Try the Delhi example](https://cutoff.amplify.app/sample) · [Check a booking](https://cutoff.amplify.app/check) · [Try the handoff](https://cutoff.amplify.app/sample?handoff=1)
 
 [![CI](https://github.com/biney25/cutoff/actions/workflows/ci.yml/badge.svg)](https://github.com/biney25/cutoff/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
